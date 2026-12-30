@@ -26,9 +26,19 @@ python main.py
 | ดูฟีเจอร์ทั้งหมด | [FEATURE_MAP.md](FEATURE_MAP.md) |
 
 ## ติดตั้งโปรแกรม PTC Voice บนคอม Windows
-**อาจารย์ของวิทยาลัย:** ขอไฟล์ `PTC-SmartVoice-วันที่.zip` จากผู้ดูแลระบบ แยกไฟล์แล้วทำตาม `0 วิธีติดตั้ง.txt` ข้างใน ไม่ต้องโหลดจากหน้านี้ ถ้าต้องการแค่ประกาศ เปิดหน้าเว็บของระบบได้เลย
+**ถ้าต้องการแค่ประกาศหรือตั้งเวลา ไม่ต้องติดตั้งอะไร** เปิดหน้าเว็บของระบบแล้วเข้าสู่ระบบ
 
-**คนอื่นที่นำไปใช้:** ที่นี่มีเฉพาะซอร์สโค้ด ต้องสร้างโปรแกรมเอง
+### อาจารย์วิทยาลัยเทคนิคแพร่
+1. โหลด **[PTC-SmartVoice.zip](https://github.com/Datsakonlalit/ptc-smartvoice/releases/latest/download/PTC-SmartVoice.zip)** คลิกขวาที่ไฟล์ เลือก **แยกทั้งหมด (Extract All)**
+2. ลง [Python](https://www.python.org/downloads/) ติ๊ก **Add python.exe to PATH** แล้วกด Install Now
+3. เปิดโฟลเดอร์ `PTC-SmartVoice` ดับเบิลคลิก `1 Setup New PC.bat` รอจนขึ้น "พร้อมใช้แล้ว"
+4. ดับเบิลคลิก `2 PTC Voice.bat` ครั้งต่อไปเปิดไฟล์นี้ไฟล์เดียว
+5. ใส่รหัสตามไฟล์ `0 วิธีติดตั้ง.txt` ขอรหัสจากผู้ดูแลระบบ ในไฟล์ที่โหลดไม่มีรหัส
+
+ถ้า Windows ขึ้น "Windows protected your PC" กด **More info → Run anyway** ได้เฉพาะไฟล์ที่โหลดจากลิงก์ด้านบน
+
+### คนอื่นที่นำไปใช้
+ไฟล์ด้านบนตั้งค่าไว้สำหรับวิทยาลัยเทคนิคแพร่ ถ้าใช้ที่อื่น ให้สร้างโปรแกรมเองจากซอร์สโค้ด
 1. กด **Code → Download ZIP** แล้วแยกไฟล์
 2. ลง [Python](https://www.python.org/downloads/) 3.11 ขึ้นไป (ติ๊ก **Add python.exe to PATH**), [Rust](https://rustup.rs) และ Visual Studio Build Tools แบบ C++
 3. สร้างโฟลเดอร์ `dist` แล้วเปิด `tools/build_ptc_voice.bat` รอจนขึ้น `DONE`
