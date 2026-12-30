@@ -49,7 +49,7 @@
 
 **ESP32-C3**
 
-1. ลงโปรแกรมครั้งแรกผ่าน USB ด้วย PTC Voice → เชื่อมบอร์ดใหม่ หรือใช้คำสั่ง `python -m platformio run -d firmware/esp32c3_pa_node -t upload`
+1. ลงโปรแกรมครั้งแรกผ่าน USB ด้วย PTC Voice → เพิ่ม / แฟลชบอร์ดลูก หรือใช้คำสั่ง `python -m platformio run -d firmware/esp32c3_pa_node -t upload`
 2. มือถือต่อ Wi-Fi `PTC-Speaker-xxxx` รหัสผ่าน `PTC-xxxx` (4 ตัวท้ายเหมือนชื่อ)
 3. เปิด `http://192.168.4.1:8081` กรอก Wi-Fi, ที่อยู่เครื่องแม่ และรหัสจับคู่
 

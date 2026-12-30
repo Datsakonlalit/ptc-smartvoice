@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FOLDERS = ("app", "static", "tools", "setup", "firmware", "desktop-rust", "docs", "tests", "scripts", "assets")
 FILES = ("README.md", "FEATURE_MAP.md", "main.py", "requirements.txt", "requirements-pc.txt", "requirements-master-lite.txt",
-         ".gitignore", "1 Setup New PC.bat", "2 PTC Voice.bat", "dist/PTC Voice.exe")
+         ".gitignore", "0 วิธีติดตั้ง.txt", "1 Setup New PC.bat", "2 PTC Voice.bat", "dist/PTC Voice.exe")
 SKIPPED = {"__pycache__", "target", "node_modules", ".pio", ".git", "gen", "_built", "local_data", ".pytest_cache"}
 SECRETS = ("PA_API_KEY", "NODE_TOKEN", "SESSION_SECRET", "ADMIN_PASSWORD", "ADMIN_PASSWORD_HASH", "CODE_EDIT_PASSWORD_HASH")
 
