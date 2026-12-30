@@ -1,0 +1,134 @@
+  <!-- ======================================================================
+
+       แถบด้านบน (TOP COMMAND BAR - สะอาดตา เฉพาะข้อมูลจำเป็น)
+
+       ====================================================================== -->
+
+    <div id="topSlimProgressBar" aria-hidden="true"></div>
+    <header class="top-command-bar">
+
+    <!-- หน้าจอคอมพิวเตอร์และแท็บเล็ต (>= 768px): แถบเดียวแนวนอนมาตรฐาน -->
+
+    <div class="top-desktop-bar">
+
+      <!-- ด้านซ้าย: โลโก้ และชื่อระบบ PTC SmartVoice -->
+
+      <div class="top-left">
+
+        <div class="brand-logo-wrap">
+
+          <img class="navbar-brand-logo" src="/static/ptc_logo.webp" alt="โลโก้วิทยาลัยเทคนิคแพร่" width="51" height="34" onerror="this.onerror=null; this.src='/static/ptc_logo.png';">
+
+        </div>
+
+        <div class="brand-text-block">
+
+          <div class="brand-title">PTC SmartVoice</div>
+
+          <div class="brand-subtitle">วิทยาลัยเทคนิคแพร่</div>
+
+        </div>
+
+      </div>
+
+      <!-- ด้านขวา: นาฬิกา, สถานะระบบ, ปุ่มหยุดฉุกเฉิน (ไม่มีปุ่มโหมดมืด) -->
+
+      <div class="top-right">
+
+        <div id="upcomingBroadcastAlert" class="upcoming-broadcast-capsule" style="display:none; font-size:12px; font-weight:600; padding:3px 10px; border-radius:20px; background:#FDF2F4; color:#8B0016; border:1px solid #FECDD3; align-items:center; gap:6px;"></div>
+        <div class="clock-capsule tabular-nums" id="liveClockDisplay">--:--:-- น.</div>
+
+        <div class="state-badge state-STANDBY" id="systemStateBadge">
+
+          <span class="status-dot"></span>
+
+          <span id="systemStateText">พร้อมทำงาน</span>
+
+        </div>
+
+        <button type="button" class="v3-nodes-badge-header tabular-nums" id="v3HeaderNodesBadge" onclick="switchMainTab('settings')" title="บอร์ดลูกที่ออนไลน์ / ทั้งหมด (คลิกเพื่อดูรายการ)">
+          <span class="v3-nodes-dot" aria-hidden="true"></span>
+          <span>บอร์ด</span>
+          <span class="v3-nodes-ratio" id="v3HeaderNodesRatio">0/0</span>
+        </button>
+
+        <div class="v3-auth-bar" id="v3AuthControls">
+          <span class="v3-auth-user" id="v3AuthUsername">admin</span>
+          <button type="button" class="v3-auth-logout-btn" id="btnV3Logout" onclick="triggerV3Logout()">ออกจากระบบ</button>
+        </div>
+
+        <button class="btn btn-emergency btn-sm" id="btnEmergencyStop" onclick="triggerEmergencyStop()" title="ตัดเสียงและตัดไฟทันที">
+
+          <!-- Octagon Alert SVG Icon -->
+
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+
+          <span>หยุดฉุกเฉิน</span>
+
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- หน้าจอมือถือ (< 768px): แถวที่ 1 ชื่อระบบ + ปุ่มหยุดฉุกเฉิน -->
+
+    <div class="top-mobile-row-1">
+
+      <div class="top-left">
+
+        <div class="brand-logo-wrap">
+
+          <img class="navbar-brand-logo" src="/static/ptc_logo.webp" alt="โลโก้วิทยาลัยเทคนิคแพร่" width="51" height="34" onerror="this.onerror=null; this.src='/static/ptc_logo.png';">
+
+        </div>
+
+        <div class="brand-text-block">
+
+          <div class="brand-title">PTC SmartVoice</div>
+
+          <div class="brand-subtitle">วิทยาลัยเทคนิคแพร่</div>
+
+        </div>
+
+      </div>
+
+      <div class="top-mobile-actions">
+
+        <button type="button" class="btn btn-secondary" id="btnMobileRefresh" onclick="refreshMobileBoardData()" title="รีเฟรชข้อมูลล่าสุด">
+          <svg class="icon icon-xs" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+          <span>รีเฟรช</span>
+        </button>
+
+        <button class="btn btn-emergency btn-emergency-mobile" id="btnEmergencyStopMobile" onclick="triggerEmergencyStop()" title="ตัดเสียงและตัดไฟทันที">
+
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+
+          <span>หยุดฉุกเฉิน</span>
+
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- หน้าจอมือถือ (< 768px): แถวที่ 2 สถานะด้านซ้าย + นาฬิกาจัดวางชิดขวา -->
+
+    <div class="top-mobile-row-2">
+
+      <div class="state-badge state-STANDBY" id="systemStateBadgeMobile">
+
+        <span class="status-dot"></span>
+
+        <span id="systemStateTextMobile">พร้อมทำงาน</span>
+
+      </div>
+
+      <div class="clock-capsule tabular-nums" id="liveClockDisplayMobile">--:--:-- น.</div>
+
+      <button type="button" class="v3-mobile-logout-btn" id="btnV3LogoutMobile" onclick="triggerV3Logout()">ออก</button>
+
+    </div>
+
+  </header>
+

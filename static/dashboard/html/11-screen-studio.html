@@ -1,0 +1,364 @@
+      <!-- ==================================================================
+
+           แท็บที่ 2: สตูดิโอและประกาศด่วน (รวมใช้งานในหน้าเดียว)
+
+           ================================================================== -->
+
+      <section id="screen-studio" class="app-screen">
+
+        <div class="studio-container">
+
+          <!-- แถบแจ้งเตือนเมื่ออยู่ในโหมดแก้ไขรายการ -->
+
+          <div id="studioEditingBanner" class="studio-editing-banner" style="display:none; grid-column: 1 / -1; width: 100%; box-sizing: border-box;">
+
+            <div style="display:flex; align-items:center; gap:8px;">
+
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+
+              <span>กำลังแก้ไขรายการ: <strong id="studioEditingTitleText">-</strong></span>
+
+            </div>
+
+            <button type="button" class="btn btn-secondary btn-sm" onclick="cancelEditSchedule()" style="padding:2px 8px; font-size:11.5px;">ยกเลิกการแก้ไข</button>
+
+          </div>
+
+          <!-- Hidden inputs for backward-compatibility with JS/payload builders -->
+
+          <input type="hidden" id="studioVoiceSelect" value="female">
+
+          <input type="hidden" id="studioSpeedSelect" value="1.20x">
+
+          <input type="hidden" id="studioChimeSelect" value="true">
+
+          <input type="hidden" id="studioRepeatsSelect" value="1">
+
+          <input type="hidden" id="schedPatternSelect" value="daily">
+
+          <input type="hidden" id="schedTimeInput" value="08:00">
+
+          <!-- ==================================================================
+
+               ฝั่งซ้าย (58% บน Desktop): ข้อความประกาศ + ตั้งค่าเสียงพูดและฟังตัวอย่าง
+
+               ================================================================== -->
+
+          <div class="studio-col-left">
+
+            <!-- ส่วนที่ 1: ข้อความประกาศและตัวตรวจสอบ -->
+
+            <div class="studio-card" style="display: flex; flex-direction: column; align-items: stretch; gap: 12px; width: 100%; box-sizing: border-box;">
+
+              <div class="card-title-bar" style="width: 100%; box-sizing: border-box;">
+                <div class="card-title-group" style="display:flex; flex-direction:column; align-items:flex-start; text-align:left; width:100%; gap:2px;">
+                  <div class="card-title" style="display:flex; align-items:center;"><span class="studio-step-badge">1</span>เตรียมข้อความหรือเลือกไฟล์เสียงประกาศ</div>
+                  <span style="font-size:11.5px; color:var(--text-muted); padding-left:30px;">ขั้นตอนที่ 1 • พิมพ์ข้อความประกาศ หรือเลือกข้อความ/ไฟล์เสียงจากคลัง</span>
+                </div>
+              </div>
+
+              <!-- แถวที่ 2: แถบเครื่องมือข้อความสำเร็จรูป -->
+
+              <div class="studio-toolbar" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; width: 100%; box-sizing: border-box;">
+
+                <div class="studio-toolbar-left" id="studioPresetChipsContainer" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; flex:1 1 auto; min-width:0;">
+
+                  <span style="font-size:11.5px; font-weight:600; color:var(--text-muted); margin-right:2px; white-space:nowrap;">สำเร็จรูป:</span>
+
+                  <!-- Dynamic quick chips + searchable picker injected here -->
+
+                </div>
+
+                <div class="studio-toolbar-right" style="display:flex; gap:6px; flex-wrap:wrap; flex-shrink:0;">
+
+                  <button type="button" class="preset-u-btn" onclick="saveCurrentTextAsPreset()" title="บันทึกข้อความปัจจุบันเข้าคลังข้อความ" style="min-width:112px;">บันทึกเข้าคลัง</button>
+
+                  <button type="button" class="preset-u-btn danger" onclick="clearStudioText()" title="ล้างข้อความทั้งหมด" style="min-width:104px;">ล้างข้อความ</button>
+
+                </div>
+
+              </div>
+
+              <!-- แถวที่ 3: กล่องพิมพ์ข้อความประกาศ กว้างเต็มพื้นที่ 100% และ โหมดไฟล์เสียง -->
+
+              <!-- กล่องแสดงสถานะเมื่อเลือกไฟล์เสียงที่อัปโหลด (Studio Audio Mode) -->
+              <div id="studioAudioFileBanner" style="display:none; width:100%; box-sizing:border-box; background:#F0FDF4; border:1.5px solid #86EFAC; border-radius:10px; padding:12px 14px; margin-bottom:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:6px; background:#DCFCE7; color:#16A34A;">
+                      <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                    </span>
+                    <div>
+                      <div style="font-size:13px; font-weight:700; color:#166534;">โหมดเล่นไฟล์เสียงที่อัปโหลด (Studio Audio Mode)</div>
+                      <div id="studioAudioFileName" style="font-size:12px; color:#15803D; font-weight:600;">ชื่อไฟล์: -</div>
+                    </div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; max-width:100%;">
+                    <span class="preset-prop-badge" id="studioAudioDurationBadge" style="background:#DCFCE7; color:#15803D; border-color:#BBF7D0; font-weight:600; max-width:100%;">ความยาว: 00:00 นาที</span>
+                    <button type="button" class="btn btn-sm" onclick="cancelStudioAudioMode()" style="background:#FFFFFF; color:#DC2626; border:1px solid #FECACA; font-weight:600; font-size:12px; padding:4px 10px; border-radius:6px; gap:4px; min-height:28px; height:auto; max-width:100%; white-space:normal; text-align:left;">
+                      <svg class="icon icon-xs" style="flex-shrink:0;" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                      <span>ยกเลิกไฟล์เสียง (กลับไปพิมพ์ข้อความ)</span>
+                    </button>
+                  </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px; background:#FFFFFF; padding:6px 10px; border-radius:8px; border:1px solid #DCFCE7;">
+                  <span style="font-size:12px; font-weight:600; color:#166534; white-space:nowrap;">ตัวอย่างเสียง:</span>
+                  <audio id="studioAudioPlayer" controls style="flex:1; height:32px; outline:none;"></audio>
+                </div>
+              </div>
+
+              <div class="form-group" id="studioComposerTextGroup" style="margin-bottom:0; width:100%; box-sizing:border-box;">
+
+                <textarea class="form-textarea" id="studioTextMessage" rows="4" placeholder="" style="width: 100%; min-height: 150px; box-sizing: border-box; resize: vertical;" oninput="onStudioTextInput()"></textarea>
+
+              </div>
+
+              <!-- แถวที่ 4: แถบแสดงความยาวตัวอักษรและเวลาออกอากาศประมาณการ กว้างเต็ม 100% -->
+
+              <div class="studio-status-bar" id="studioTextStatusBar" style="width: 100%; box-sizing: border-box;">
+
+                <div class="studio-status-info">
+                  <span class="tabular-nums" id="studioTextStats">ความยาว 0 ตัวอักษร | เวลาออกอากาศรวมประมาณ 0.0 วินาที</span>
+                </div>
+
+                <div id="studioReadinessContainer">
+                  <span class="badge-readiness badge-warning" id="studioReadinessBadge">กรุณาพิมพ์ข้อความประกาศก่อนสั่งงาน</span>
+                </div>
+
+              </div>
+
+            </div>
+
+            <!-- ขั้นตอนที่ 2: ตั้งค่าการพูดและทดลองฟังเสียง -->
+            <div class="studio-card" style="display: flex; flex-direction: column; align-items: stretch; gap: 12px; width: 100%; box-sizing: border-box;">
+
+              <div class="card-title-bar" style="width: 100%; box-sizing: border-box;">
+                <div class="card-title-group" style="display:flex; flex-direction:column; align-items:flex-start; text-align:left; width:100%; gap:2px;">
+                  <div class="card-title" style="display:flex; align-items:center;"><span class="studio-step-badge">2</span>ตั้งค่าการพูดและทดลองฟัง</div>
+                  <span style="font-size:11.5px; color:var(--text-muted); padding-left:30px;">ขั้นตอนที่ 2 • ตรวจสอบผู้ประกาศ เลือกจำนวนรอบ และทดลองฟังเสียงก่อนออกอากาศ</span>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 12px; width: 100%; box-sizing: border-box;">
+
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:var(--bg-card); padding:10px 14px; border-radius:8px; border:1px solid var(--border-subtle);">
+                  <div style="font-size:12.5px; color:var(--text-secondary); font-weight:500;">
+                    <span id="studioVoiceSummaryText">ผู้ประกาศ: เสียงผู้หญิง • กริ่งนำ: เปิด • กริ่งปิดท้าย: เปิด</span>
+                  </div>
+                  <button type="button" class="preset-u-btn studio-step2-action-btn" onclick="switchMainTab('settings')">ตั้งค่าเสียงและกริ่ง</button>
+                </div>
+
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; align-items: stretch;">
+
+                  <div class="form-group" style="margin-bottom:0; background:var(--bg-card); padding:12px 14px; border-radius:8px; border:1px solid var(--border-subtle); display:flex; flex-direction:column; justify-content:center; gap:8px;">
+                    <label class="form-label" style="margin-bottom:0;">จำนวนรอบการประกาศ</label>
+                    <div class="segmented-control" id="repeatsSegmentedControl">
+                      <button type="button" class="seg-btn active" id="repeatBtn-1" onclick="selectRepeats(1)">1 รอบ</button>
+                      <button type="button" class="seg-btn" id="repeatBtn-2" onclick="selectRepeats(2)">2 รอบ</button>
+                      <button type="button" class="seg-btn" id="repeatBtn-3" onclick="selectRepeats(3)">3 รอบ</button>
+                    </div>
+                  </div>
+
+                  <div style="background:var(--bg-card); padding:12px 14px; border-radius:8px; border:1px solid var(--border-subtle); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                    <div style="min-width:0; flex:1;">
+                      <strong style="font-size:13px; color:var(--text-primary); display:block;">ทดสอบฟังเสียงบนเครื่องนี้</strong>
+                      <span style="font-size:11.5px; color:var(--text-muted);" id="previewStatusLabel">สร้างเสียงตัวอย่างพร้อมกริ่งเพื่อฟังบนเครื่องนี้ก่อนออกอากาศ</span>
+                    </div>
+                    <button type="button" class="preset-u-btn studio-step2-action-btn" id="btnAudioPreview" onclick="playAudioPreview()">ฟังตัวอย่างเสียง</button>
+                  </div>
+
+                </div>
+
+                <audio id="audioPreviewPlayer" controls style="width:100%; display:none; border-radius:4px;"></audio>
+
+              </div>
+
+              <div style="display:none;">
+                <div class="voice-cards-grid voice-selector-grid">
+                  <div class="voice-card active" id="voiceCardFemale" onclick="selectVoice('female')">
+                    <div class="voice-card-avatar"><svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></div>
+                    <div class="voice-card-info"><div class="voice-card-name">เสียงผู้หญิง</div></div>
+                    <div class="voice-card-indicator"></div>
+                  </div>
+                  <div class="voice-card" id="voiceCardMale" onclick="selectVoice('male')">
+                    <div class="voice-card-avatar"><svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></div>
+                    <div class="voice-card-info"><div class="voice-card-name">เสียงผู้ชาย</div></div>
+                    <div class="voice-card-indicator"></div>
+                  </div>
+                </div>
+                <label class="toggle-switch-wrap" for="studioChimeToggle">
+                  <span class="toggle-switch-title" id="chimeStatusTitle">เปิดเสียงกริ่งนำ</span>
+                  <input type="checkbox" id="studioChimeToggle" checked onchange="onChimeToggleChange()">
+                </label>
+                <label class="toggle-switch-wrap" for="studioOutroToggle">
+                  <span class="toggle-switch-title" id="outroStatusTitle">เปิดเสียงกริ่งปิดท้าย</span>
+                  <input type="checkbox" id="studioOutroToggle" checked onchange="onOutroToggleChange()">
+                </label>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- ==================================================================
+               ขั้นตอนที่ 3: เลือกวิธีออกอากาศ (ตั้งเวลาประกาศ / สั่งประกาศทันที)
+               ================================================================== -->
+
+          <div class="studio-col-right">
+
+            <div class="studio-card">
+
+              <div class="card-title-bar">
+                <div class="card-title-group" style="display:flex; flex-direction:column; align-items:flex-start; text-align:left; width:100%; gap:2px;">
+                  <div class="card-title" style="display:flex; align-items:center;"><span class="studio-step-badge">3</span>เลือกวิธีออกอากาศและบันทึก</div>
+                  <span style="font-size:11.5px; color:var(--text-muted); padding-left:30px;">ขั้นตอนที่ 3 • เลือกว่าจะตั้งเวลาประกาศอัตโนมัติ หรือสั่งประกาศออกลำโพงทันที</span>
+                </div>
+              </div>
+
+              <div class="studio-mode-tabs" role="tablist" aria-label="เลือกวิธีออกอากาศ">
+                <button type="button" class="studio-mode-tab active" id="studioModeTabSchedule" role="tab" aria-selected="true" onclick="selectStudioDispatchMode('schedule')">ตั้งเวลาประกาศอัตโนมัติ</button>
+                <button type="button" class="studio-mode-tab" id="studioModeTabInstant" role="tab" aria-selected="false" onclick="selectStudioDispatchMode('instant')">สั่งประกาศออกลำโพงทันที</button>
+              </div>
+
+              <!-- โหมด ก: ตั้งเวลาประกาศอัตโนมัติ (แสดงเป็นค่าเริ่มต้น) -->
+              <div class="action-box studio-mode-panel" id="studioPanelSchedule">
+
+                <div class="studio-form-row-2" style="align-items:end;">
+                  <!-- ช่องกรอกชื่อหัวข้อประกาศ -->
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" for="schedTitleInput">ชื่อหัวข้อประกาศ</label>
+                    <div class="time-picker-group" style="width:100%;">
+                      <span class="time-sublabel">ระบุชื่อรายการ</span>
+                      <input type="text" class="form-input" id="schedTitleInput" placeholder="เช่น ประกาศเคารพธงชาติเช้า" oninput="updatePreSaveSummary()" style="height:40px; box-sizing:border-box;">
+                    </div>
+                  </div>
+
+                  <!-- เวลาประกาศ (ระบบ 24 ชั่วโมง) -->
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">เวลาประกาศ (ระบบ 24 ชั่วโมง)</label>
+                    <div class="time-picker-24h">
+                      <div class="time-picker-group">
+                        <span class="time-sublabel">ชั่วโมง</span>
+                        <select class="form-select tabular-nums" id="schedHourSelect" onchange="onTimeSelectChange()" style="height:40px; box-sizing:border-box;">
+                          <option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option>
+                          <option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option>
+                          <option value="08" selected>08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option>
+                          <option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option>
+                          <option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option>
+                          <option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option>
+                        </select>
+                      </div>
+                      <span class="time-colon">:</span>
+                      <div class="time-picker-group">
+                        <span class="time-sublabel">นาที</span>
+                        <select class="form-select tabular-nums" id="schedMinuteSelect" onchange="onTimeSelectChange()" style="height:40px; box-sizing:border-box;">
+                          <option value="00" selected>00</option>
+                        </select>
+                      </div>
+                      <span class="time-unit">น.</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- รูปแบบทำซ้ำ: ปุ่มชิป 4 ตัวเลือก -->
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label">รูปแบบทำซ้ำ</label>
+                  <div class="chip-group" id="patternChipGroup">
+                    <button type="button" class="chip-btn active" id="chipPattern-daily" onclick="selectPattern('daily')">ทุกวัน</button>
+                    <button type="button" class="chip-btn" id="chipPattern-weekdays" onclick="selectPattern('weekdays')">จันทร์ - ศุกร์</button>
+                    <button type="button" class="chip-btn" id="chipPattern-weekends" onclick="selectPattern('weekends')">เสาร์ - อาทิตย์</button>
+                    <button type="button" class="chip-btn" id="chipPattern-once" onclick="selectPattern('once')">ระบุวันที่</button>
+                  </div>
+                </div>
+
+                <!-- ช่องเลือกวันที่ (แสดงเมื่อเลือก 'ระบุวันที่') -->
+                <div class="form-group" id="schedSpecificDateGroup" style="display:none; margin-bottom:0;">
+                  <label class="form-label" for="schedSpecificDateInput">วันที่ต้องการประกาศ</label>
+                  <input type="date" class="form-input tabular-nums" id="schedSpecificDateInput" onchange="updatePreSaveSummary()">
+                </div>
+
+                <!-- ชุดโปรไฟล์ตารางเวลา (Must-Have #1) -->
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="schedProfileSelect">ชุดโปรไฟล์ตารางเวลา</label>
+                  <select class="form-select" id="schedProfileSelect" style="height:38px; font-size:13px;">
+                    <option value="ตารางเรียนปกติ">ตารางเรียนปกติ</option>
+                    <option value="ตารางสอบ">ตารางสอบ</option>
+                    <option value="วันกีฬาสี">วันกีฬาสี</option>
+                  </select>
+                </div>
+
+                <!-- เลือกโซนปลายทางหลายโซนพร้อมกัน (Must-Have #2) -->
+                <div class="v3-studio-zone-box" id="scheduleTargetNodesBox" style="margin-bottom:0;">
+                  <div class="v3-studio-zone-head">
+                    <span>โซนปลายทางประกาศ (เลือกได้หลายโซน)</span>
+                    <span class="v3-studio-zone-count tabular-nums" id="scheduleZoneSummaryBadge">ออนไลน์ 0 โซน</span>
+                  </div>
+                  <div class="v3-zone-checkbox-list" id="scheduleZoneCheckboxes">
+                    <label class="v3-zone-check-item is-checked">
+                      <input type="checkbox" id="scheduleZoneAll" value="__all__" checked onchange="handleZoneCheckboxChange('schedule', '__all__', this.checked)">
+                      <span>ทุกโซน (ทั้งหมด)</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- ระยะเวลาประกาศอัตโนมัติ -->
+                <div style="margin: 2px 0;">
+                  <label class="form-label" style="margin-bottom:6px; display:block;">ระยะเวลาประกาศอัตโนมัติ (ปิดใช้งานเมื่อครบกำหนด)</label>
+                  <div class="segmented-control" id="schedAutoDisableControl">
+                    <button type="button" class="seg-btn active" id="schedExpireBtn-7" onclick="setScheduleAutoDisableDays(7)">1 สัปดาห์ (7 วัน)</button>
+                    <button type="button" class="seg-btn" id="schedExpireBtn-30" onclick="setScheduleAutoDisableDays(30)">1 เดือน (30 วัน)</button>
+                    <button type="button" class="seg-btn" id="schedExpireBtn-0" onclick="setScheduleAutoDisableDays(0)">ตลอดไป</button>
+                  </div>
+                  <input type="hidden" id="schedAutoDisableDays" value="7">
+                </div>
+
+                <!-- กล่องสรุปการตรวจสอบก่อนบันทึก -->
+                <div class="pre-save-box" id="preSaveSummaryBox">
+                  <div class="pre-save-box-text" id="preSaveSummaryText">
+                    เปิดไฟลำโพง <strong class="tabular-nums">07:59 น.</strong> • เริ่มประกาศ <strong class="tabular-nums">08:00 น.</strong> (ทุกวัน)
+                  </div>
+                </div>
+
+                <button class="btn btn-maroon" id="btnSaveSchedule" style="padding:13px 18px; font-weight:700; font-size:14.5px; width:100%; justify-content:center;" onclick="saveScheduleFromStudio()" disabled>บันทึกลงตารางประกาศ</button>
+
+              </div>
+
+              <!-- โหมด ข: สั่งประกาศออกลำโพงทันที -->
+              <div class="action-box studio-mode-panel hidden" id="studioPanelInstant">
+
+                <div id="instantStatusBox" style="display:none; background:var(--bg-surface); padding:8px 12px; border-radius:6px; border:1px solid var(--border-subtle); margin-bottom:4px;">
+                  <div style="display:flex; justify-content:space-between; font-size:11.5px;">
+                    <span id="instantStageLabel">กำลังเตรียมระบบ...</span>
+                    <span class="tabular-nums" id="instantProgressPercent">0%</span>
+                  </div>
+                  <div class="live-progress-wrap" style="margin-top:6px; margin-bottom:6px;">
+                    <div class="live-progress-bar" id="instantProgressBar"></div>
+                  </div>
+                  <button type="button" id="btnSkipPrewarm" class="preset-u-btn danger" style="display:none; width:100%; margin-top:4px;" onclick="skipPrewarmBroadcast()">ข้ามการรอ (พูดเลย)</button>
+                </div>
+
+                <div class="v3-studio-zone-box" id="studioTargetNodesBox">
+                  <div class="v3-studio-zone-head">
+                    <span>โซนปลายทางประกาศ (เลือกได้หลายโซน)</span>
+                    <span class="v3-studio-zone-count tabular-nums" id="studioZoneSummaryBadge">ออนไลน์ 0 โซน</span>
+                  </div>
+                  <div class="v3-zone-checkbox-list" id="studioInstantZoneCheckboxes">
+                    <label class="v3-zone-check-item is-checked">
+                      <input type="checkbox" id="instantZoneAll" value="__all__" checked onchange="handleZoneCheckboxChange('instant', '__all__', this.checked)">
+                      <span>ทุกโซน (ทั้งหมด)</span>
+                    </label>
+                  </div>
+                </div>
+
+                <button class="btn btn-maroon" id="btnInstantBroadcast" style="padding:13px 18px; font-weight:700; font-size:14.5px; width:100%; justify-content:center;" onclick="openInstantBroadcastModal()" disabled>สั่งประกาศออกลำโพงทันที</button>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+

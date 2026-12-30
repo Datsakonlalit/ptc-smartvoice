@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PTC SmartVoice Setup Studio — วิทยาลัยเทคนิคแพร่</title>
+  <link rel="icon" href="/college-logo">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-muted: #F1F5F9;
+      --ink: #0F172A;
+      --ink-secondary: #475569;
+      --ink-muted: #64748B;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --maroon: #800020;
+      --maroon-dark: #5C0017;
+      --maroon-soft: #FFF1F2;
+      --maroon-border: #FECDD3;
+      --gold: #C89B3C;
+      --emerald: #059669;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #A7F3D0;
+      --amber: #B45309;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+      --danger: #DC2626;
+      --font-display: 'Prompt', 'Sarabun', system-ui, -apple-system, sans-serif;
+      --font-body: 'Sarabun', 'Prompt', system-ui, -apple-system, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sidebar-w: 260px;
+      --radius: 10px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-app);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--maroon);
+      outline-offset: 2px;
+    }
+
+    .app-layout {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 30;
+    }
+
+    .sidebar-top {
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-logo-wrap {
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      padding: 4px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .brand-logo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
+      color: var(--maroon);
+      font-weight: 600;
+    }
+
+    .status-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+
+    .status-pill-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94A3B8;
+      flex-shrink: 0;
+    }
+
+    .dot.is-online {
+      background: var(--emerald);
+    }
+
+    .dot.is-warn {
+      background: var(--amber);
+    }
+
+    .status-val {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-app);
+      color: var(--ink);
+    }
+
+    .nav-btn.active {
+      background: var(--maroon-soft);
+      color: var(--maroon);
+      border-color: var(--maroon-border);
+      font-weight: 600;
+    }
+
+    .nav-step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--bg-muted);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .nav-btn.active .nav-step-num {
+      background: var(--maroon);
+      color: #FFFFFF;
+    }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--bg-app);
+    }
+
+    .sidebar-footer-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .sidebar-footer-school {
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    .main-area {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      min-width: 0;
+      padding: 24px 28px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--maroon);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .page-title {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .page-desc {
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card.is-danger {
+      border-color: var(--maroon-border);
+      background: #FFFBFB;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--bg-muted);
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--maroon);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .info-tile {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .info-tile-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .info-tile-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .info-tile-val {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field-label {
+      font-family: var(--font-display);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .field-hint {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .input-group {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .input, .select {
+      width: 100%;
+      min-width: 0;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink);
+      font-size: 0.9rem;
+      transition: border-color 140ms ease;
+    }
+
+    .input.mono {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    .input:focus, .select:focus {
+      outline: none;
+      border-color: var(--maroon);
+      box-shadow: 0 0 0 3px rgba(128, 0, 32, 0.08);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-muted);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      height: 34px;
+      padding: 0 12px;
+      font-size: 0.8rem;
+    }
+
+    .btn-primary {
+      background: var(--maroon);
+      border-color: var(--maroon);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--maroon-dark);
+      border-color: var(--maroon-dark);
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #FFFFFF;
+    }
+
+    .btn-emerald:hover:not(:disabled) {
+      background: #047857;
+      border-color: #047857;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #B91C1C;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      background: #CBD5E1;
+      border-radius: 999px;
+      transition: background-color 160ms ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      transition: transform 160ms ease;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--maroon);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-muted);
+      color: var(--ink-secondary);
+    }
+
+    .pill.ok {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: #047857;
+    }
+
+    .pill.warn {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    .pill.maroon {
+      background: var(--maroon-soft);
+      border-color: var(--maroon-border);
+      color: var(--maroon);
+    }
+
+    .code-viewer {
+      width: 100%;
+      min-height: 190px;
+      max-height: 290px;
+      overflow: auto;
+      padding: 14px;
+      border-radius: 8px;
+      background: #0F172A;
+      color: #E2E8F0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.55;
+      white-space: pre;
+      border: 1px solid #1E293B;
+    }
+
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+
+    .check-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--maroon-soft);
+      color: var(--maroon);
+      border: 1px solid var(--maroon-border);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .result-box {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+    }
+
+    .result-box.is-visible {
+      display: block;
+    }
+
+    .result-box.ok {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: #065F46;
+    }
+
+    .result-box.err {
+      background: var(--maroon-soft);
+      border-color: var(--maroon-border);
+      color: var(--maroon-dark);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--bg-app);
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty-state {
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 80;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--maroon);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .toast-host {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 90;
+      max-width: 360px;
+    }
+
+    .toast {
+      padding: 11px 14px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 0.86rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+      border-left: 4px solid var(--gold);
+    }
+
+    .toast.ok {
+      border-left-color: var(--emerald);
+    }
+
+    .toast.err {
+      border-left-color: #F43F5E;
+    }
+
+    @media (max-width: 960px) {
+      .sidebar {
+        position: static;
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .app-layout {
+        flex-direction: column;
+      }
+
+      .main-area {
+        margin-left: 0;
+        padding: 18px 16px 32px;
+      }
+
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" aria-label="แถบนำทาง PTC SmartVoice Setup Studio">
+      <div class="sidebar-top">
+        <div class="brand-header">
+          <div class="brand-logo-wrap">
+            <img src="/college-logo" alt="ตราสัญลักษณ์วิทยาลัยเทคนิคแพร่" class="brand-logo" width="38" height="38" id="studioBrandLogo">
+          </div>
+          <div>
+            <div class="brand-name">PTC SmartVoice</div>
+            <div class="brand-sub">Setup Studio</div>
+          </div>
+        </div>
+
+        <div class="status-stack">
+          <div class="status-pill">
+            <span class="status-pill-left">
+              <span class="dot" id="sidebarServerDot"></span>
+              <span>Master Server</span>
+            </span>
+            <span class="status-val" id="sidebarServerText">ตรวจสอบ...</span>
+          </div>
+          <div class="status-pill">
+            <span class="status-pill-left">
+              <span class="dot" id="sidebarTsDot"></span>
+              <span>Tailscale</span>
+            </span>
+            <span class="status-val" id="sidebarTsText">ตรวจสอบ...</span>
+          </div>
+        </div>
+
+        <nav class="nav-list" role="tablist" aria-label="ขั้นตอนการติดตั้ง">
+          <button type="button" class="nav-btn active" role="tab" aria-selected="true" data-tab="master" id="navTabMaster">
+            <span class="nav-step-num">1</span>
+            <span>ติดตั้งเครื่องแม่ (Master PC)</span>
+          </button>
+          <button type="button" class="nav-btn" role="tab" aria-selected="false" data-tab="child" id="navTabChild">
+            <span class="nav-step-num">2</span>
+            <span>บอร์ดลูก (Orange Pi Zones)</span>
+          </button>
+          <button type="button" class="nav-btn" role="tab" aria-selected="false" data-tab="migrate" id="navTabMigrate">
+            <span class="nav-step-num">3</span>
+            <span>ย้ายเครื่อง &amp; ถอนการติดตั้ง</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="sidebar-footer-school">วิทยาลัยเทคนิคแพร่</span>
+        <span class="sidebar-footer-tag">LOCAL STUDIO · 127.0.0.1</span>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="page-header">
+        <div>
+          <p class="page-kicker" id="headerKicker">STEP 01 · MASTER PC</p>
+          <h1 class="page-title" id="headerTitle">ติดตั้งเครื่องแม่ (Master PC)</h1>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-sm" id="btnRefreshAll">รีเฟรช</button>
+          <a href="http://127.0.0.1:8000" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary" id="btnOpenDashboard">เปิด Dashboard</a>
+        </div>
+      </header>
+
+      <section class="tab-panel active" id="panel-master" role="tabpanel">
+        <div class="grid-3">
+          <div class="info-tile">
+            <span class="info-tile-label">PA_API_URL (TAILSCALE FUNNEL)</span>
+            <div class="info-tile-row">
+              <span class="info-tile-val" id="tileApiUrl">ยังไม่ได้เปิด Funnel</span>
+              <button type="button" class="btn btn-sm" id="btnCopyApiUrl">คัดลอก</button>
+            </div>
+          </div>
+          <div class="info-tile">
+            <span class="info-tile-label">TAILSCALE IP (100.x.x.x)</span>
+            <div class="info-tile-row">
+              <span class="info-tile-val" id="tileTailscaleIp">—</span>
+              <button type="button" class="btn btn-sm" id="btnCopyTailscaleIp">คัดลอก</button>
+            </div>
+          </div>
+          <div class="info-tile">
+            <span class="info-tile-label">ควบคุมเซิร์ฟเวอร์เครื่องแม่</span>
+            <div class="info-tile-row">
+              <button type="button" class="btn btn-sm btn-emerald" id="btnStartServer">เริ่มเซิร์ฟเวอร์</button>
+              <button type="button" class="btn btn-sm" id="btnStopServer">หยุดเซิร์ฟเวอร์</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">ตั้งค่าไฟล์ .env และความปลอดภัยระบบ</h2>
+            <span class="pill maroon">NODE_ROLE = master</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="masterAdminUser">
+                <span>ชื่อผู้ใช้ผู้ดูแลระบบ (ADMIN_USERNAME)</span>
+              </label>
+              <input type="text" class="input mono" id="masterAdminUser" value="admin" autocomplete="off">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="masterAdminPass">
+                <span>รหัสผ่านเข้าหน้าเว็บ (ADMIN_PASSWORD)</span>
+              </label>
+              <div class="input-group">
+                <input type="password" class="input mono" id="masterAdminPass" placeholder="ตั้งรหัสผ่านสำหรับเข้าสู่ระบบ">
+                <button type="button" class="btn btn-sm" id="btnToggleAdminPass">แสดง</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="masterApiKey">
+                <span>คีย์เชื่อมต่อคลาวด์ (PA_API_KEY)</span>
+              </label>
+              <div class="input-group">
+                <input type="text" class="input mono" id="masterApiKey" placeholder="คลิกสุ่มเพื่อสร้างคีย์ใหม่">
+                <button type="button" class="btn btn-sm" id="btnGenApiKey">สุ่ม</button>
+                <button type="button" class="btn btn-sm" id="btnCopyApiKey">คัดลอก</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="masterNodeToken">
+                <span>โทเคนบอร์ดลูก (NODE_TOKEN)</span>
+              </label>
+              <div class="input-group">
+                <input type="text" class="input mono" id="masterNodeToken" placeholder="คลิกสุ่มเพื่อสร้างโทเคน">
+                <button type="button" class="btn btn-sm" id="btnGenNodeToken">สุ่ม</button>
+                <button type="button" class="btn btn-sm" id="btnCopyNodeToken">คัดลอก</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <div style="font-weight:600; font-size:0.88rem;">เปิด Master Server อัตโนมัติเมื่อเปิดเครื่อง Windows</div>
+            <label class="switch">
+              <input type="checkbox" id="masterAutostartToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:flex-end; gap:12px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btnSaveMaster">บันทึกค่า .env &amp; เปิด Tailscale Funnel</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="panel-child" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">สร้างคำสั่งติดตั้งบอร์ดลูก Orange Pi (1-Command)</h2>
+            <span class="pill maroon">GPIO มาตรฐาน PA20 · Pin 37</span>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="childZoneName">ชื่อโซน / อาคาร (Zone Name)</label>
+              <input type="text" class="input" id="childZoneName" value="อาคารอำนวยการ" placeholder="เช่น อาคารอำนวยการ">
+            </div>
+            <div class="field">
+              <label class="field-label" for="childMasterHost">IP หรือ Host เครื่องแม่ (Tailscale / LAN)</label>
+              <input type="text" class="input mono" id="childMasterHost" placeholder="100.x.x.x หรือ 192.168.x.x">
+            </div>
+            <div class="field">
+              <label class="field-label" for="childGpioPin">ขาควบคุมรีเลย์ (GPIO Pin)</label>
+              <select class="select" id="childGpioPin">
+                <option value="PA20" selected>PA20 (Pin 37 · ค่าเริ่มต้น)</option>
+                <option value="PA6">PA6 (Pin 7 · สำรอง)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="childTsAuthkey">Tailscale Auth Key (ไม่บังคับ)</label>
+              <input type="text" class="input mono" id="childTsAuthkey" placeholder="tskey-auth-... (เว้นว่างได้)">
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btnGenChildCmd">สร้างคำสั่งติดตั้งบอร์ดลูก</button>
+            <button type="button" class="btn" id="btnCopyChildCmd">คัดลอกคำสั่ง</button>
+          </div>
+          <pre class="code-viewer" id="childCmdOutput" style="min-height:76px; max-height:130px;">กดปุ่ม "สร้างคำสั่งติดตั้งบอร์ดลูก" เพื่อสร้างคำสั่งสำหรับรันบน Orange Pi</pre>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">รายการบอร์ดลูกที่ลงทะเบียนในระบบ (Registered Zones)</h2>
+            <button type="button" class="btn btn-sm" id="btnRefreshNodes">รีเฟรชรายการโซน</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>โซน / Node ID</th>
+                  <th>สถานะ</th>
+                  <th>IP / GPIO</th>
+                  <th>เปิดรับประกาศ</th>
+                  <th>ควบคุมรีเลย์ / จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="nodesTableBody">
+                <tr><td colspan="5" class="empty-state">กำลังโหลดรายการบอร์ดลูก...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="panel-migrate" role="tabpanel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">สำรองข้อมูล (.zip)</h2>
+            </div>
+            <div>
+              <button type="button" class="btn btn-primary" id="btnExportBackup">สร้างไฟล์สำรองข้อมูล (.zip)</button>
+            </div>
+            <div class="result-box" id="backupResultBox"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">กู้คืนข้อมูล (.zip)</h2>
+            </div>
+            <div class="field">
+              <label class="field-label" for="restoreZipPath">พาธไฟล์ .zip</label>
+              <input type="text" class="input mono" id="restoreZipPath" placeholder="C:\...\ptc_smartvoice_backup.zip">
+            </div>
+            <div>
+              <button type="button" class="btn" id="btnRestoreBackup">กู้คืนข้อมูล</button>
+            </div>
+            <div class="result-box" id="restoreResultBox"></div>
+          </div>
+        </div>
+
+        <div class="card is-danger">
+          <div class="card-head">
+            <h2 class="card-title" style="color: var(--danger);">ถอนการติดตั้ง / ยกเลิกเครื่องแม่เก่า</h2>
+          </div>
+          <label style="display:inline-flex; align-items:center; gap:8px; font-size:0.88rem; font-weight:600; cursor:pointer;">
+            <input type="checkbox" id="uninstallRemoveEnv">
+            <span>ลบไฟล์ .env ออกจากเครื่องนี้ด้วย</span>
+          </label>
+          <div>
+            <button type="button" class="btn btn-danger" id="btnOpenUninstallModal">ถอนการติดตั้ง</button>
+          </div>
+          <div class="result-box" id="uninstallResultBox"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="uninstallModal" role="dialog" aria-modal="true" aria-labelledby="uninstallModalTitle">
+    <div class="modal-card">
+      <h3 class="modal-title" id="uninstallModalTitle">ยืนยันการถอนการติดตั้งเครื่องแม่ข่าย</h3>
+      <p style="font-size:0.9rem; color:var(--ink-secondary);">
+        ระบบจะหยุดเซิร์ฟเวอร์ Master PC, ลบงานเปิดอัตโนมัติบน Windows และปิด Tailscale Funnel ทันที คุณต้องการดำเนินการต่อหรือไม่?
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-sm" id="btnCancelUninstall">ยกเลิก</button>
+        <button type="button" class="btn btn-sm btn-danger" id="btnConfirmUninstall">ยืนยันถอนการติดตั้ง</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-host" id="toastHost" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      var state = {
+        activeTab: 'master',
+        masterIp: '',
+        nodeToken: ''
+      };
+
+      var tabMeta = {
+        master: {
+          kicker: 'STEP 01 · MASTER PC',
+          title: 'ติดตั้งเครื่องแม่ (Master PC)'
+        },
+        child: {
+          kicker: 'STEP 02 · ORANGE PI ZONES',
+          title: 'บอร์ดลูก (Orange Pi Zones)'
+        },
+        migrate: {
+          kicker: 'STEP 03 · MIGRATION & UNINSTALL',
+          title: 'ย้ายเครื่อง & ถอนการติดตั้ง'
+        }
+      };
+
+      function showToast(msg, type) {
+        var host = document.getElementById('toastHost');
+        var el = document.createElement('div');
+        el.className = 'toast' + (type ? ' ' + type : '');
+        el.textContent = msg;
+        host.appendChild(el);
+        window.setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 3600);
+      }
+
+      function escapeHtml(v) {
+        return String(v == null ? '' : v)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function generateHexKey(bytesLen) {
+        var arr = new Uint8Array(bytesLen);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(arr);
+        } else {
+          for (var i = 0; i < bytesLen; i += 1) arr[i] = Math.floor(Math.random() * 256);
+        }
+        var out = '';
+        for (var j = 0; j < arr.length; j += 1) {
+          var h = arr[j].toString(16);
+          out += h.length === 1 ? '0' + h : h;
+        }
+        return out;
+      }
+
+      function copyText(text, label) {
+        if (!text) {
+          showToast('ไม่มีข้อมูลสำหรับคัดลอก', 'err');
+          return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('คัดลอก ' + label + ' เรียบร้อยแล้ว', 'ok');
+          }).catch(function () {
+            fallbackCopy(text, label);
+          });
+        } else {
+          fallbackCopy(text, label);
+        }
+      }
+
+      function fallbackCopy(text, label) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('คัดลอก ' + label + ' เรียบร้อยแล้ว', 'ok');
+        } catch (e) {
+          showToast('ไม่สามารถคัดลอกได้อัตโนมัติ', 'err');
+        }
+        document.body.removeChild(ta);
+      }
+
+      async function apiCall(url, method, body) {
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var tid = controller ? window.setTimeout(function () { controller.abort(); }, 15000) : null;
+        var opts = {
+          method: method || 'GET',
+          headers: { 'Accept': 'application/json' },
+          signal: controller ? controller.signal : undefined
+        };
+        if (body !== undefined) {
+          opts.headers['Content-Type'] = 'application/json';
+          opts.body = JSON.stringify(body);
+        }
+        try {
+          var res = await window.fetch(url, opts);
+          var data = await res.json().catch(function () { return {}; });
+          if (tid !== null) window.clearTimeout(tid);
+          return { ok: res.ok, status: res.status, data: data };
+        } catch (err) {
+          if (tid !== null) window.clearTimeout(tid);
+          return { ok: false, status: 0, data: { error: err && err.name === 'AbortError' ? 'การเชื่อมต่อหมดเวลา' : 'เชื่อมต่อไม่ได้' } };
+        }
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        var navBtns = document.querySelectorAll('.nav-btn');
+        for (var i = 0; i < navBtns.length; i += 1) {
+          var b = navBtns[i];
+          var isAct = b.getAttribute('data-tab') === tabName;
+          b.classList.toggle('active', isAct);
+          b.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        }
+        var panels = document.querySelectorAll('.tab-panel');
+        for (var j = 0; j < panels.length; j += 1) {
+          panels[j].classList.toggle('active', panels[j].id === 'panel-' + tabName);
+        }
+        var meta = tabMeta[tabName];
+        if (meta) {
+          document.getElementById('headerKicker').textContent = meta.kicker;
+          document.getElementById('headerTitle').textContent = meta.title;
+        }
+        if (tabName === 'child') {
+          loadNodes();
+        }
+      }
+
+      async function loadSetupState() {
+        var r = await apiCall('/api/setup/state', 'GET');
+        if (!r.ok) return;
+        var d = r.data || {};
+        var env = d.env || d;
+
+        var adminUser = env.ADMIN_USERNAME || d.admin_username || 'admin';
+        var adminPass = env.ADMIN_PASSWORD || d.admin_password || '';
+        var apiKey = env.PA_API_KEY || d.pa_api_key || '';
+        var nodeToken = env.NODE_TOKEN || d.node_token || '';
+
+        var ts = d.tailscale || {};
+        var tsUrl = d.tailscale_url || d.funnel_url || ts.funnel_url || ts.url || env.PA_API_URL || '';
+        var tsIp = d.tailscale_ip || ts.ip || ts.tailscale_ip || '';
+        var tsOnline = Boolean(d.tailscale_online || ts.online || ts.connected || tsIp);
+        var serverRunning = Boolean(d.server_running || d.running);
+        var autostart = Boolean(d.autostart_enabled || d.autostart);
+
+        document.getElementById('masterAdminUser').value = adminUser;
+        document.getElementById('masterAdminPass').value = adminPass;
+        document.getElementById('masterApiKey').value = apiKey;
+        document.getElementById('masterNodeToken').value = nodeToken;
+        document.getElementById('masterAutostartToggle').checked = autostart;
+
+        state.masterIp = tsIp || '127.0.0.1';
+        state.nodeToken = nodeToken;
+
+        document.getElementById('tileApiUrl').textContent = tsUrl || 'ยังไม่ได้เปิด Funnel';
+        document.getElementById('tileTailscaleIp').textContent = tsIp || '—';
+
+        if (!document.getElementById('childMasterHost').value && tsIp) {
+          document.getElementById('childMasterHost').value = tsIp;
+        }
+
+        var sDot = document.getElementById('sidebarServerDot');
+        var sText = document.getElementById('sidebarServerText');
+        sDot.className = 'dot ' + (serverRunning ? 'is-online' : 'is-warn');
+        sText.textContent = serverRunning ? 'RUNNING' : 'STOPPED';
+
+        var tDot = document.getElementById('sidebarTsDot');
+        var tText = document.getElementById('sidebarTsText');
+        tDot.className = 'dot ' + (tsOnline ? 'is-online' : 'is-warn');
+        tText.textContent = tsOnline ? (tsIp || 'READY') : 'OFFLINE';
+      }
+
+      async function saveMasterConfig() {
+        var btn = document.getElementById('btnSaveMaster');
+        btn.disabled = true;
+        var payload = {
+          ADMIN_USERNAME: document.getElementById('masterAdminUser').value.trim() || 'admin',
+          ADMIN_PASSWORD: document.getElementById('masterAdminPass').value,
+          PA_API_KEY: document.getElementById('masterApiKey').value.trim(),
+          NODE_TOKEN: document.getElementById('masterNodeToken').value.trim(),
+          admin_username: document.getElementById('masterAdminUser').value.trim() || 'admin',
+          admin_password: document.getElementById('masterAdminPass').value,
+          pa_api_key: document.getElementById('masterApiKey').value.trim(),
+          node_token: document.getElementById('masterNodeToken').value.trim(),
+          enable_funnel: true
+        };
+        var r = await apiCall('/api/setup/save-master', 'POST', payload);
+        btn.disabled = false;
+        if (r.ok) {
+          showToast('บันทึกค่า .env และตั้งค่าเครื่องแม่เรียบร้อยแล้ว', 'ok');
+          await loadSetupState();
+        } else {
+          showToast(r.data.error || 'ไม่สามารถบันทึกการตั้งค่าได้', 'err');
+        }
+      }
+
+      async function toggleAutostart(enabled) {
+        var r = await apiCall('/api/setup/autostart', 'POST', { enabled: Boolean(enabled) });
+        if (r.ok) {
+          showToast(enabled ? 'เปิด Auto-Start Windows แล้ว' : 'ปิด Auto-Start Windows แล้ว', 'ok');
+        } else {
+          showToast(r.data.error || 'ไม่สามารถเปลี่ยนสถานะ Auto-Start ได้', 'err');
+        }
+      }
+
+      async function controlServer(action) {
+        var r = await apiCall('/api/setup/server', 'POST', { action: action });
+        if (r.ok) {
+          showToast(action === 'start' ? 'กำลังเริ่ม Master Server...' : 'หยุด Master Server แล้ว', 'ok');
+          window.setTimeout(loadSetupState, 600);
+        } else {
+          showToast(r.data.error || 'ไม่สามารถสั่งงานเซิร์ฟเวอร์ได้', 'err');
+        }
+      }
+
+      async function generateChildCmd() {
+        var payload = {
+          zone_name: document.getElementById('childZoneName').value.trim() || 'zone-1',
+          master_host: document.getElementById('childMasterHost').value.trim() || state.masterIp || '127.0.0.1',
+          node_token: document.getElementById('masterNodeToken').value.trim() || state.nodeToken || '',
+          gpio_pin: document.getElementById('childGpioPin').value || 'PA20',
+          ts_authkey: document.getElementById('childTsAuthkey').value.trim()
+        };
+        var r = await apiCall('/api/setup/child-cmd', 'POST', payload);
+        if (r.ok && r.data && r.data.command) {
+          document.getElementById('childCmdOutput').textContent = r.data.command;
+          showToast('สร้างคำสั่งติดตั้งบอร์ดลูกแล้ว', 'ok');
+        } else {
+          showToast(r.data.error || 'ไม่สามารถสร้างคำสั่งได้', 'err');
+        }
+      }
+
+      async function loadNodes() {
+        var tbody = document.getElementById('nodesTableBody');
+        var r = await apiCall('/api/setup/nodes', 'GET');
+        if (!r.ok) {
+          tbody.innerHTML = '<tr><td colspan="5" class="empty-state">ไม่สามารถโหลดรายการบอร์ดลูกได้</td></tr>';
+          return;
+        }
+        var nodes = (r.data && Array.isArray(r.data.nodes)) ? r.data.nodes : [];
+        if (nodes.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="empty-state">ยังไม่มีบอร์ดลูกที่ลงทะเบียนในระบบ</td></tr>';
+          return;
+        }
+        var rows = '';
+        for (var i = 0; i < nodes.length; i += 1) {
+          var n = nodes[i];
+          var nid = n.node_id || '';
+          var enc = encodeURIComponent(nid);
+          var online = Boolean(n.online);
+          var enabled = n.enabled === undefined ? true : Boolean(n.enabled);
+          rows +=
+            '<tr>' +
+              '<td><strong>' + escapeHtml(n.name || nid) + '</strong><br><span class="field-hint mono">' + escapeHtml(nid) + '</span></td>' +
+              '<td><span class="pill ' + (online ? 'ok' : '') + '">' + (online ? 'ออนไลน์' : 'ออฟไลน์') + '</span></td>' +
+              '<td class="mono">' + escapeHtml(n.ip || '—') + '<br><span class="field-hint">' + escapeHtml(n.gpio_pin || 'PA20') + '</span></td>' +
+              '<td><label class="switch"><input type="checkbox" ' + (enabled ? 'checked' : '') + ' data-node-toggle="' + enc + '"><span class="slider"></span></label></td>' +
+              '<td><div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                '<button type="button" class="btn btn-sm" data-node-relay-on="' + enc + '">รีเลย์ ON</button>' +
+                '<button type="button" class="btn btn-sm" data-node-relay-off="' + enc + '">รีเลย์ OFF</button>' +
+                '<button type="button" class="btn btn-sm btn-danger" data-node-delete="' + enc + '">ลบ</button>' +
+              '</div></td>' +
+            '</tr>';
+        }
+        tbody.innerHTML = rows;
+      }
+
+      document.getElementById('nodesTableBody').addEventListener('change', async function (ev) {
+        var t = ev.target;
+        if (t && t.hasAttribute('data-node-toggle')) {
+          var nid = decodeURIComponent(t.getAttribute('data-node-toggle'));
+          var r = await apiCall('/api/setup/nodes/toggle', 'POST', { node_id: nid, enabled: Boolean(t.checked) });
+          showToast(r.ok ? 'อัปเดตสถานะโซนแล้ว' : 'อัปเดตสถานะโซนไม่สำเร็จ', r.ok ? 'ok' : 'err');
+        }
+      });
+
+      document.getElementById('nodesTableBody').addEventListener('click', async function (ev) {
+        var btn = ev.target.closest('button');
+        if (!btn) return;
+        if (btn.hasAttribute('data-node-relay-on')) {
+          var nidOn = decodeURIComponent(btn.getAttribute('data-node-relay-on'));
+          var rOn = await apiCall('/api/setup/nodes/relay', 'POST', { node_id: nidOn, state: 1 });
+          showToast(rOn.ok ? 'ส่งคำสั่งเปิดรีเลย์แล้ว' : 'สั่งรีเลย์ไม่สำเร็จ', rOn.ok ? 'ok' : 'err');
+        } else if (btn.hasAttribute('data-node-relay-off')) {
+          var nidOff = decodeURIComponent(btn.getAttribute('data-node-relay-off'));
+          var rOff = await apiCall('/api/setup/nodes/relay', 'POST', { node_id: nidOff, state: 0 });
+          showToast(rOff.ok ? 'ส่งคำสั่งปิดรีเลย์แล้ว' : 'สั่งรีเลย์ไม่สำเร็จ', rOff.ok ? 'ok' : 'err');
+        } else if (btn.hasAttribute('data-node-delete')) {
+          var nidDel = decodeURIComponent(btn.getAttribute('data-node-delete'));
+          var rDel = await apiCall('/api/setup/nodes/delete', 'POST', { node_id: nidDel });
+          showToast(rDel.ok ? 'ลบโซนเรียบร้อยแล้ว' : 'ลบโซนไม่สำเร็จ', rDel.ok ? 'ok' : 'err');
+          loadNodes();
+        }
+      });
+
+      var navBtns = document.querySelectorAll('.nav-btn');
+      for (var nIdx = 0; nIdx < navBtns.length; nIdx += 1) {
+        navBtns[nIdx].addEventListener('click', function () {
+          switchTab(this.getAttribute('data-tab'));
+        });
+      }
+
+      document.getElementById('btnRefreshAll').addEventListener('click', function () {
+        loadSetupState();
+        showToast('รีเฟรชสถานะระบบแล้ว', 'ok');
+      });
+      document.getElementById('btnCopyApiUrl').addEventListener('click', function () {
+        var v = document.getElementById('tileApiUrl').textContent.trim();
+        copyText(v === 'ยังไม่ได้เปิด Funnel' ? '' : v, 'PA_API_URL');
+      });
+      document.getElementById('btnCopyTailscaleIp').addEventListener('click', function () {
+        var v = document.getElementById('tileTailscaleIp').textContent.trim();
+        copyText(v === '—' ? '' : v, 'Tailscale IP');
+      });
+      document.getElementById('btnToggleAdminPass').addEventListener('click', function () {
+        var inp = document.getElementById('masterAdminPass');
+        var show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        this.textContent = show ? 'ซ่อน' : 'แสดง';
+      });
+      document.getElementById('btnGenApiKey').addEventListener('click', function () {
+        document.getElementById('masterApiKey').value = generateHexKey(24);
+      });
+      document.getElementById('btnCopyApiKey').addEventListener('click', function () {
+        copyText(document.getElementById('masterApiKey').value.trim(), 'PA_API_KEY');
+      });
+      document.getElementById('btnGenNodeToken').addEventListener('click', function () {
+        document.getElementById('masterNodeToken').value = generateHexKey(24);
+      });
+      document.getElementById('btnCopyNodeToken').addEventListener('click', function () {
+        copyText(document.getElementById('masterNodeToken').value.trim(), 'NODE_TOKEN');
+      });
+      document.getElementById('masterAutostartToggle').addEventListener('change', function () {
+        toggleAutostart(this.checked);
+      });
+      document.getElementById('btnSaveMaster').addEventListener('click', saveMasterConfig);
+      document.getElementById('btnStartServer').addEventListener('click', function () { controlServer('start'); });
+      document.getElementById('btnStopServer').addEventListener('click', function () { controlServer('stop'); });
+
+      document.getElementById('btnGenChildCmd').addEventListener('click', generateChildCmd);
+      document.getElementById('btnCopyChildCmd').addEventListener('click', function () {
+        copyText(document.getElementById('childCmdOutput').textContent.trim(), 'คำสั่งติดตั้งบอร์ดลูก');
+      });
+      document.getElementById('btnRefreshNodes').addEventListener('click', loadNodes);
+
+      document.getElementById('btnExportBackup').addEventListener('click', async function () {
+        var box = document.getElementById('backupResultBox');
+        var r = await apiCall('/api/setup/backup', 'POST', {});
+        if (r.ok) {
+          box.className = 'result-box is-visible ok';
+          box.textContent = 'สร้างไฟล์สำรองข้อมูลสำเร็จ: ' + (r.data.path || r.data.backup_path || 'backup.zip');
+          showToast('สำรองข้อมูลเรียบร้อยแล้ว', 'ok');
+        } else {
+          box.className = 'result-box is-visible err';
+          box.textContent = r.data.error || 'ไม่สามารถสำรองข้อมูลได้';
+        }
+      });
+
+      document.getElementById('btnRestoreBackup').addEventListener('click', async function () {
+        var path = document.getElementById('restoreZipPath').value.trim();
+        var box = document.getElementById('restoreResultBox');
+        if (!path) {
+          showToast('กรุณาระบุพาธไฟล์ .zip ก่อนกู้คืน', 'err');
+          return;
+        }
+        var r = await apiCall('/api/setup/restore', 'POST', { path: path, backup_path: path });
+        if (r.ok) {
+          box.className = 'result-box is-visible ok';
+          box.textContent = 'กู้คืนข้อมูลจากไฟล์สำรองสำเร็จแล้ว';
+          showToast('กู้คืนข้อมูลสำเร็จ', 'ok');
+          loadSetupState();
+        } else {
+          box.className = 'result-box is-visible err';
+          box.textContent = r.data.error || 'ไม่สามารถกู้คืนข้อมูลได้';
+        }
+      });
+
+      var modal = document.getElementById('uninstallModal');
+      document.getElementById('btnOpenUninstallModal').addEventListener('click', function () {
+        modal.classList.add('is-open');
+      });
+      document.getElementById('btnCancelUninstall').addEventListener('click', function () {
+        modal.classList.remove('is-open');
+      });
+      document.getElementById('btnConfirmUninstall').addEventListener('click', async function () {
+        modal.classList.remove('is-open');
+        var removeEnv = document.getElementById('uninstallRemoveEnv').checked;
+        var box = document.getElementById('uninstallResultBox');
+        var r = await apiCall('/api/setup/uninstall', 'POST', { remove_env: removeEnv });
+        if (r.ok) {
+          box.className = 'result-box is-visible ok';
+          box.textContent = 'ถอนการติดตั้งเครื่องแม่ข่ายเรียบร้อยแล้ว';
+          showToast('ถอนการติดตั้งเรียบร้อยแล้ว', 'ok');
+          loadSetupState();
+        } else {
+          box.className = 'result-box is-visible err';
+          box.textContent = r.data.error || 'ไม่สามารถถอนการติดตั้งได้';
+        }
+      });
+
+      loadSetupState();
+    })();
+  </script>
+</body>
+</html>

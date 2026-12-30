@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "PTC SmartVoice — ผังโครงสร้างฐานข้อมูล SQLite และระบบป้องกันเวลา",
+    "quality_profile": "showcase",
+    "output": "docs/erd.html",
+    "views": [
+      {
+        "id": "broadcast_core",
+        "label": "แกนกลางตารางประกาศ",
+        "focus": ["schedules", "audit_logs", "presets"],
+        "note": "ตาราง schedules ควบคุมการกระจายเสียง ตรวจสอบย้อนหลังผ่าน audit_logs และสร้างจาก presets"
+      },
+      {
+        "id": "system_guard",
+        "label": "ปฏิทินวันหยุดและสถานะระบบ",
+        "focus": ["holidays", "system_state", "schedules"],
+        "note": "ตาราง holidays ใช้ระงับประกาศในช่วงวันหยุด/ปิดเทอม และ system_state บันทึกแฟล็กระบบ"
+      }
+    ]
+  },
+  "layout": {
+    "mode": "grid",
+    "gapY": 38,
+    "gapX": 64
+  },
+  "entities": [
+    {
+      "id": "presets",
+      "label": "presets",
+      "tag": "templates",
+      "row": 0,
+      "col": 0,
+      "width": 250,
+      "attributes": [
+        { "name": "id", "type": "INTEGER", "key": "pk" },
+        { "name": "title", "type": "TEXT" },
+        { "name": "text", "type": "TEXT" },
+        { "name": "voice", "type": "TEXT" },
+        { "name": "speed", "type": "REAL" },
+        { "name": "use_chime", "type": "INTEGER" },
+        { "name": "repeats", "type": "INTEGER" },
+        { "name": "created_at", "type": "TEXT" }
+      ]
+    },
+    {
+      "id": "schedules",
+      "label": "schedules",
+      "tag": "broadcast",
+      "row": 0,
+      "col": 1,
+      "width": 280,
+      "attributes": [
+        { "name": "id", "type": "INTEGER", "key": "pk" },
+        { "name": "title", "type": "TEXT" },
+        { "name": "message", "type": "TEXT" },
+        { "name": "speaker_gender", "type": "TEXT" },
+        { "name": "speed", "type": "REAL" },
+        { "name": "chime_rounds", "type": "INTEGER" },
+        { "name": "scheduled_time", "type": "TEXT" },
+        { "name": "repeat_pattern", "type": "TEXT" },
+        { "name": "specific_date", "type": "TEXT" },
+        { "name": "audio_path", "type": "TEXT" },
+        { "name": "audio_duration", "type": "REAL" },
+        { "name": "audio_hash", "type": "TEXT" },
+        { "name": "is_ready", "type": "INTEGER" },
+        { "name": "is_enabled", "type": "INTEGER" },
+        { "name": "created_at", "type": "TEXT" },
+        { "name": "updated_at", "type": "TEXT" }
+      ]
+    },
+    {
+      "id": "audit_logs",
+      "label": "audit_logs",
+      "tag": "broadcast",
+      "row": 0,
+      "col": 2,
+      "width": 260,
+      "attributes": [
+        { "name": "id", "type": "INTEGER", "key": "pk" },
+        { "name": "timestamp", "type": "TEXT" },
+        { "name": "actor", "type": "TEXT" },
+        { "name": "action", "type": "TEXT" },
+        { "name": "target", "type": "TEXT" },
+        { "name": "status", "type": "TEXT" },
+        { "name": "details", "type": "TEXT" }
+      ]
+    },
+    {
+      "id": "holidays",
+      "label": "holidays",
+      "tag": "system",
+      "row": 1,
+      "col": 0,
+      "width": 250,
+      "attributes": [
+        { "name": "id", "type": "INTEGER", "key": "pk" },
+        { "name": "name", "type": "TEXT" },
+        { "name": "start_date", "type": "TEXT" },
+        { "name": "end_date", "type": "TEXT" },
+        { "name": "holiday_type", "type": "TEXT" },
+        { "name": "enabled", "type": "INTEGER" }
+      ]
+    },
+    {
+      "id": "system_state",
+      "label": "system_state",
+      "tag": "system",
+      "row": 1,
+      "col": 1,
+      "width": 280,
+      "attributes": [
+        { "name": "key", "type": "TEXT", "key": "pk" },
+        { "name": "value", "type": "TEXT" },
+        { "name": "updated_at", "type": "TEXT" }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "preset_to_schedule",
+      "from": "presets",
+      "to": "schedules",
+      "label": "สร้างเป็นประกาศ",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "fromOptional": true,
+      "toOptional": true
+    },
+    {
+      "id": "schedule_to_audit",
+      "from": "audit_logs",
+      "to": "schedules",
+      "label": "บันทึกประวัติการเปิด",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true
+    },
+    {
+      "id": "holiday_to_schedule",
+      "from": "holidays",
+      "to": "schedules",
+      "label": "ระงับการประกาศ",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "fromOptional": true,
+      "toOptional": true
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "สถาปัตยกรรม SQLite WAL รองรับการทำงานพร้อมกันสูง",
+      "items": [
+        "เปิดใช้งาน PRAGMA journal_mode=WAL เพื่อให้อ่านข้อมูลได้ตลอดเวลาโดยไม่ถูกบล็อกจากการเขียนในลูปทุก 1 วินาที",
+        "ตั้งค่า PRAGMA synchronous=NORMAL ป้องกันข้อมูลเสียหายเมื่อไฟดับกะทันหัน พร้อมความเร็วการเขียนข้อมูลสูงสุด",
+        "กำหนด PRAGMA busy_timeout=5000 ขจัดปัญหา 'database is locked' เมื่อมีคำสั่งเข้าพร้อมกันหลายทาง"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "ระบบป้องกัน 5 ชั้น #2: ป้องกันเวลาประกาศชนกัน (Window Guard)",
+      "items": [
+        "จองช่วงเวลาความปลอดภัย [T-60s ถึง T+ความยาวเสียง+10s] ป้องกันสัญญาณชนกันบนเพาเวอร์แอมป์",
+        "สังเคราะห์ไฟล์เสียงล่วงหน้าก่อนบันทึกลงระบบเพื่อคำนวณระยะเวลาความยาวเสียงจริงได้อย่างแม่นยำ",
+        "ส่งคืน HTTP 409 Conflict พร้อมแนะนำช่วงเวลาที่ว่างถัดไปโดยอัตโนมัติหากเวลาทับซ้อน"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "ปรับเวลาเขตประเทศไทย และระบบดูแลพื้นที่จัดเก็บ 180 วัน",
+      "items": [
+        "แปลงเวลาและวันที่ทั้งหมดเป็น Asia/Bangkok (UTC+7) อัตโนมัติ ป้องกันปัญหาเวลาคลาดเคลื่อน 7 ชั่วโมง",
+        "ระบบ Housekeeping ลบประวัติประกาศ (broadcast_logs) ที่เก่าเกิน 180 วันอัตโนมัติทุกวันเวลา 02:30 น.",
+        "ตารางประกาศที่ตั้งแบบครั้งเดียว ('once') จะปิดการใช้งาน (is_enabled=0) ให้อัตโนมัติทันทีที่เล่นจบ"
+      ]
+    }
+  ]
+}

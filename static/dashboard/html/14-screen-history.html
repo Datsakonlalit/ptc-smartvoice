@@ -1,0 +1,87 @@
+      <!-- ==================================================================
+
+           แท็บที่ 4: ประวัติการประกาศ (ANNOUNCEMENT HISTORY)
+
+           ================================================================== -->
+
+      <section id="screen-history" class="app-screen">
+
+        <div class="history-card">
+
+          <div class="history-notice-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="history-notice-text" style="font-size:13px; color:#0F172A; font-weight:700; white-space:nowrap;">ประวัติการทำงานและการประกาศ</span>
+              <span style="font-size:12px; color:#64748B;">เก็บประวัติย้อนหลังอัตโนมัติ 30 วัน</span>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:8px;">
+
+              <button type="button" id="btnBulkDeleteLogs" class="preset-u-btn danger" onclick="bulkDeleteSelectedHistory()" style="display:none; height:36px; padding:0 14px;">
+                ลบรายการที่เลือก (<span id="historySelectedCount">0</span>)
+              </button>
+
+              <button type="button" class="preset-u-btn" onclick="loadHistoryLogs()" style="height:36px; padding:0 14px;">รีเฟรชข้อมูล</button>
+
+            </div>
+
+          </div>
+
+          <div class="history-filter-bar" id="historyFilterBar">
+            <div class="history-search-box">
+              <input type="text" id="historySearchInput" placeholder="ค้นหาข้อความในประวัติประกาศ..." oninput="handleHistorySearchInput()">
+            </div>
+            <div class="preset-filter-pills">
+              <button type="button" class="preset-filter-pill active" id="historyFilterPill_all" onclick="setHistoryStatusFilter('all')">ทั้งหมด <span class="pill-cnt tabular-nums" id="historyPillCnt_all">0</span></button>
+              <button type="button" class="preset-filter-pill" id="historyFilterPill_success" onclick="setHistoryStatusFilter('success')">สำเร็จ <span class="pill-cnt tabular-nums" id="historyPillCnt_success">0</span></button>
+              <button type="button" class="preset-filter-pill" id="historyFilterPill_error" onclick="setHistoryStatusFilter('error')">ขัดข้อง <span class="pill-cnt tabular-nums" id="historyPillCnt_error">0</span></button>
+            </div>
+            <select id="historyDaysFilter" class="form-input form-select" onchange="setHistoryDaysFilter(this.value)" style="width:auto; min-width:140px; height:36px; font-size:12.5px; padding:0 12px; border-radius:8px;">
+              <option value="all">30 วันทั้งหมด</option>
+              <option value="1">วันนี้</option>
+              <option value="7">7 วันล่าสุด</option>
+            </select>
+          </div>
+
+          <div class="history-table-wrap">
+
+            <table class="data-table">
+
+              <thead>
+
+                <tr>
+
+                  <th style="width:44px; text-align:center;"><input type="checkbox" id="historySelectAll" onchange="toggleSelectAllHistory(this.checked)" title="เลือกทั้งหมด"></th>
+
+                  <th style="width:196px;">วัน - เวลา</th>
+
+                  <th>ข้อความประกาศ / รายละเอียด</th>
+
+                  <th style="width:136px; text-align:center;">สถานะ</th>
+
+                  <th style="width:96px; text-align:center;">จัดการ</th>
+
+                </tr>
+
+              </thead>
+
+              <tbody id="historyTableBody">
+
+                <tr>
+
+                  <td colspan="5" style="text-align:center; padding:24px; color:var(--text-muted);">กำลังโหลดประวัติการประกาศ...</td>
+
+                </tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+          <div class="hv-pagination-bar" id="historyPaginationBar" style="display:none;"></div>
+
+        </div>
+
+      </section>
+

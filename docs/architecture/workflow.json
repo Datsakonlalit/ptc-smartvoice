@@ -1,0 +1,86 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "PTC SmartVoice — แผนผังกระบวนการทำงานและลูปกระจายเสียงอัตโนมัติ",
+    "animation": "trace",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "output": "docs/workflow.html"
+  },
+  "lanes": [
+    { "id": "ui", "label": "หน้าเว็บไคลเอนต์ (static/index.html)" },
+    { "id": "api", "label": "FastAPI เกตเวย์และประวัติ (main.py)" },
+    { "id": "scheduler", "label": "ตัวคุมตารางเวลา (scheduler_engine.py)" },
+    { "id": "audio", "label": "ระบบเสียงและ TTS (tts_thai.py & audio_driver.py)" },
+    { "id": "hardware", "label": "ฮาร์ดแวร์ HAL และการ์ดเสียง (gpio_relay.py & ALSA)" },
+    { "id": "safety", "label": "ระบบความปลอดภัย Watchdog และหยุดฉุกเฉิน", "variant": "exception" }
+  ],
+  "phases": [
+    { "id": "intake", "label": "1. รับข้อมูลและตรวจสอบความถูกต้อง", "fromCol": 0, "toCol": 1, "variant": "default" },
+    { "id": "scheduling", "label": "2. ตรวจสอบเวลาและอุ่นเครื่อง (T-60s)", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "broadcast", "label": "3. กระจายเสียงและป้องกันระบบ (T=0s)", "fromCol": 4, "toCol": 5, "variant": "dashed" }
+  ],
+  "nodes": [
+    { "id": "user", "lane": "ui", "col": 0, "type": "external", "label": "ผู้ดูแลระบบ", "sublabel": "เบราว์เซอร์หน้าเว็บ", "width": 128 },
+    { "id": "web_app", "lane": "ui", "col": 1, "type": "frontend", "label": "แดชบอร์ด PTC", "sublabel": "เว็บแอปรองรับ 6 แท็บ", "width": 128 },
+    { "id": "window_guard", "lane": "api", "col": 1, "type": "security", "label": "ตัวกันเวลาชนกัน", "sublabel": "HTTP 409 Conflict", "tag": "ระบบป้องกัน #2", "width": 128 },
+    { "id": "fastapi", "lane": "api", "col": 2, "type": "backend", "label": "เซิร์ฟเวอร์ FastAPI", "sublabel": "เราเตอร์และระบบหลัก", "width": 128 },
+    { "id": "sqlite_db", "lane": "scheduler", "col": 2, "type": "database", "label": "ฐานข้อมูล SQLite", "sublabel": "โหมด WAL เวลาไทย UTC+7", "width": 128 },
+    { "id": "tick_loop", "lane": "scheduler", "col": 3, "type": "backend", "label": "ลูปสแกนทุก 1 วิ", "sublabel": "ทำงานต่อเนื่อง 24 ชม.", "tag": "ยิงครั้งเดียวเป๊ะ", "width": 128 },
+    { "id": "relay_tool", "lane": "hardware", "col": 3, "type": "messagebus", "label": "เปิดรีเลย์ PA6", "sublabel": "เปิดไฟแอมป์ T-60s", "tag": "สัญญาณไฟ 3.3V", "width": 128 },
+    { "id": "watchdog", "lane": "safety", "col": 3, "type": "security", "label": "ระบบ Watchdog", "sublabel": "ตัดไฟเมื่อเกิน 10 นาที", "tag": "เธรดตรวจสอบ", "width": 128 },
+    { "id": "dac_warm", "lane": "hardware", "col": 4, "type": "messagebus", "label": "วอร์มการ์ดเสียง", "sublabel": "ส่ง Zero-PCM T-5s", "width": 128 },
+    { "id": "tts_tool", "lane": "audio", "col": 4, "type": "cloud", "label": "สังเคราะห์เสียงพูด", "sublabel": "Edge / gTTS / Piper", "tag": "มาตรฐาน EBU R128", "width": 128 },
+    { "id": "smart_hold", "lane": "scheduler", "col": 4, "type": "backend", "label": "คงไฟรีเลย์ต่อเนื่อง", "sublabel": "ค้างไฟเมื่อมีคิวต่อเนื่อง", "width": 128 },
+    { "id": "alsa_play", "lane": "audio", "col": 5, "type": "messagebus", "label": "เล่นเสียง ALSA", "sublabel": "aplay ตรงเวลา T=0s", "width": 128 },
+    { "id": "power_amp", "lane": "hardware", "col": 5, "type": "external", "label": "แอมป์และลำโพง", "sublabel": "TOA 220V ตามสายวิทยาลัย", "width": 128 },
+    { "id": "audit_log", "lane": "api", "col": 5, "type": "database", "label": "บันทึกประวัติ", "sublabel": "เก็บข้อมูล 180 วัน", "width": 128 },
+    { "id": "emerg_stop", "lane": "safety", "col": 5, "type": "security", "label": "หยุดฉุกเฉิน", "sublabel": "ตัดเสียงและตัดไฟทันที", "tag": "ความสำคัญ 100%", "width": 128 }
+  ],
+  "edges": [
+    { "id": "e_user_web", "from": "user", "to": "web_app", "label": "กดสั่งการ", "variant": "default" },
+    { "id": "e_web_guard", "from": "web_app", "to": "window_guard", "label": "สร้างเสียงล่วงหน้า", "variant": "emphasis" },
+    { "id": "e_guard_api", "from": "window_guard", "to": "fastapi", "label": "บันทึกตาราง", "variant": "default" },
+    { "id": "e_api_db", "from": "fastapi", "to": "sqlite_db", "label": "บันทึก WAL", "variant": "default" },
+    { "id": "e_db_tick", "from": "sqlite_db", "to": "tick_loop", "label": "สแกนคิว 1 วิ", "variant": "dashed" },
+    { "id": "e_tick_relay", "from": "tick_loop", "to": "relay_tool", "label": "อุ่นแอมป์ T-60s", "variant": "emphasis" },
+    { "id": "e_relay_dac", "from": "relay_tool", "to": "dac_warm", "label": "วอร์ม DAC T-5s", "variant": "default" },
+    { "id": "e_dac_tts", "from": "dac_warm", "to": "tts_tool", "label": "ล็อกคิวเสียง", "variant": "default" },
+    { "id": "e_tts_play", "from": "tts_tool", "to": "alsa_play", "label": "กระจายเสียง T=0s", "variant": "emphasis" },
+    { "id": "e_play_amp", "from": "alsa_play", "to": "power_amp", "label": "ส่งสัญญาณเสียง", "variant": "emphasis" },
+    { "id": "e_play_hold", "from": "alsa_play", "to": "smart_hold", "label": "หน่วงเวลาหลังจบ", "variant": "default" },
+    { "id": "e_hold_log", "from": "smart_hold", "to": "audit_log", "label": "บันทึกประวัติ", "variant": "dashed" },
+    { "id": "e_watchdog_amp", "from": "watchdog", "to": "power_amp", "label": "ตัดไฟ > 600 วิ", "variant": "security" },
+    { "id": "e_emerg_amp", "from": "emerg_stop", "to": "power_amp", "label": "ตัดไฟทันที", "variant": "security" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "เวลาและการจัดตารางประกาศ",
+      "items": [
+        "ลูปสแกนความถี่ 1 วินาทีแบบ Background ตรวจจับประกาศแบบ ทุกวัน/วันธรรมดา/วันหยุด/ครั้งเดียว",
+        "เปิดไฟรีเลย์ PA6 ล่วงหน้า 60 วินาที (T-60s) เพื่ออุ่นเครื่องเพาเวอร์แอมป์ให้อยู่ในสถานะพร้อมทำงาน",
+        "ระบบ Exact-Once ป้องกันการประกาศซ้ำในนาทีเดียวกันผ่านตัวแปร _fired_minute_keys"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "ระบบเสียงและการสังเคราะห์เสียง TTS",
+      "items": [
+        "แปลงข้อความเวลาเป็นภาษาพูดอัตโนมัติ (เช่น 08:00 น. -> 'แปดนาฬิกา' โดยตัดคำว่า 'ตรง' ออก)",
+        "ระบบสลับเครื่องยนต์เสียง 3 ระดับ: Edge-TTS -> gTTS สำรอง -> Local Offline Piper ONNX",
+        "ปรับแต่งเสียงด้วยกริ่งนำ 3.0s, เว้นวรรคระหว่างรอบ 1.5s, กริ่งปิดท้าย และปรับความดังระดับ EBU R128 (-16 LUFS)"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "ระบบความปลอดภัยและการปกป้องฮาร์ดแวร์",
+      "items": [
+        "สถานะเริ่มต้นตอนบูตเครื่อง PA6 เป็น 0V (Pull-Down) แอมป์จะไม่เปิดทำงานจนกว่าจะถึงเวลา",
+        "ระบบ Safety Watchdog ตัดไฟรีเลย์ทันทีหากเปิดค้างเกิน 10 นาที (600 วินาที) ป้องกันความร้อนสะสม",
+        "ปุ่มหยุดฉุกเฉิน (Emergency Stop) ยุติการเล่นเสียง ALSA ทันที และปลดไฟรีเลย์ PA6 กลับสู่สถานะ LOW ทันที"
+      ]
+    }
+  ]
+}

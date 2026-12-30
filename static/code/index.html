@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>แก้ไขโค้ด</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="static/code/vendor/codemirror.css?v={{v}}">
+  <link rel="stylesheet" href="static/code/code.css?v={{v}}">
+  <!--studio-token-->
+</head>
+<body>
+  <svg hidden>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6M4 4v4h4M12 8v4l3 2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-files" viewBox="0 0 24 24"><path d="M4 7V5h6l2 2h8v12H4z"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 5 5v1"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a5 5 0 0 0-5 5v1"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17v.5"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></symbol>
+    <symbol id="i-flow" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/><path d="M10 7h7v7"/></symbol>
+    <symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  </svg>
+
+  <header class="top">
+    <a class="btn quiet" id="backLink" href="./" aria-label="กลับหน้าควบคุม"><svg><use href="#i-back"/></svg><span class="wide">หน้าควบคุม</span></a>
+    <img class="emblem" src="static/code/logo.png?v={{v}}" alt="" width="40" height="40">
+    <h1>แก้ไขโค้ด</h1>
+    <span class="where" id="where"></span>
+    <span class="grow"></span>
+    <button class="btn quiet only-embedded" id="sendButton" type="button"><svg><use href="#i-send"/></svg><span>ส่งขึ้น Pi</span></button>
+    <button class="btn quiet only-embedded" id="flashButton" type="button"><svg><use href="#i-chip"/></svg><span>ลงบอร์ด ESP32</span></button>
+    <button class="btn quiet" id="historyButton" type="button"><svg><use href="#i-history"/></svg><span>ประวัติ</span></button>
+    <button class="btn quiet" id="lockButton" type="button"><svg><use href="#i-lock"/></svg><span>ล็อก</span></button>
+  </header>
+
+  <div class="notice" id="notice" role="status" hidden>
+    <svg><use href="#i-warn"/></svg><p id="noticeText"></p>
+    <button class="btn quiet" id="noticeClose" type="button">รับทราบ</button>
+  </div>
+
+  <main class="work">
+    <aside class="files" id="filesPanel" aria-label="ไฟล์">
+      <div class="files-head">
+        <label for="searchInput">ค้นหาข้อความหรือชื่อไฟล์</label>
+        <div class="search"><svg><use href="#i-search"/></svg><input id="searchInput" type="search" autocomplete="off" spellcheck="false"></div>
+        <button class="btn quiet only-small" id="filesClose" type="button" aria-label="ปิดรายการไฟล์"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <nav class="file-list" id="fileList" aria-label="รายการไฟล์"></nav>
+      <button class="btn quiet new-file" id="newFileButton" type="button"><svg><use href="#i-plus"/></svg><span>สร้างไฟล์ใหม่</span></button>
+    </aside>
+
+    <section class="editor" aria-label="แก้ไขไฟล์">
+      <div class="tabs" id="tabs" role="group" aria-label="ไฟล์ที่เปิดอยู่"></div>
+      <div class="filebar" id="filebar" hidden>
+        <span class="filename" id="fileName"></span>
+        <span class="saved" id="saved" role="status"></span>
+        <span class="tools">
+          <button class="btn quiet icon" id="undoButton" type="button" aria-label="เลิกทำ" title="เลิกทำ (Ctrl+Z)"><svg><use href="#i-undo"/></svg></button>
+          <button class="btn quiet icon" id="redoButton" type="button" aria-label="ทำซ้ำ" title="ทำซ้ำ (Ctrl+Y)"><svg><use href="#i-redo"/></svg></button>
+          <button class="btn quiet icon" id="findButton" type="button" aria-label="ค้นหาและแทนที่ในไฟล์นี้" title="ค้นหาในไฟล์นี้ (Ctrl+F)"><svg><use href="#i-search"/></svg></button>
+          <button class="btn quiet icon" id="discardButton" type="button" aria-label="ทิ้งที่แก้ในไฟล์นี้" title="ทิ้งที่แก้ในไฟล์นี้"><svg><use href="#i-trash"/></svg></button>
+        </span>
+      </div>
+      <form class="find" id="findBar" hidden>
+        <label for="findInput">ค้นหา</label><input id="findInput" type="text" autocomplete="off" spellcheck="false">
+        <button class="btn" type="submit">ถัดไป</button>
+        <span class="find-count" id="findCount" role="status"></span>
+        <label for="replaceInput">แทนที่ด้วย</label><input id="replaceInput" type="text" autocomplete="off" spellcheck="false">
+        <button class="btn" id="replaceButton" type="button">แทนที่</button>
+        <button class="btn" id="replaceAllButton" type="button">ทั้งหมด</button>
+        <button class="btn quiet icon" id="findClose" type="button" aria-label="ปิดการค้นหา"><svg><use href="#i-close"/></svg></button>
+      </form>
+      <div class="filenote" id="fileNote" role="status" hidden><p id="fileNoteText"></p><span id="fileNoteActions"></span></div>
+      <div class="code" id="code" hidden></div>
+      <div class="welcome" id="welcome">
+        <section class="values" id="valuesView" aria-labelledby="valuesTitle">
+          <h2 id="valuesTitle">ค่าสำคัญที่ปรับได้</h2>
+          <p class="hint">แก้ตรงนี้ได้เลยโดยไม่ต้องเปิดโค้ด แล้วกด <b>ตรวจ</b> และ <b>ใช้งานจริง</b> ที่แถบล่าง <span id="welcomeLast">ถ้าเปิดไม่ขึ้น ระบบย้อนกลับให้เอง</span></p>
+          <div id="valueList"></div>
+          <p class="hint">Wi-Fi ชื่อโซน และเวลาอุ่นแอมป์ ไม่อยู่ในนี้ เพราะตั้งจากหน้าเว็บหรือตอนเพิ่มบอร์ด</p>
+        </section>
+        <section class="flow" id="flowView" hidden aria-labelledby="flowTitle">
+          <div class="flow-top"><h2 id="flowTitle">ประกาศหนึ่งครั้ง ข้อมูลไปทางไหน</h2><button class="btn" id="flowPlay" type="button">ดูทีละขั้น</button></div>
+          <p class="hint">กดช่องไหนก็ได้ เพื่อดูว่าทำอะไรและเปิดไฟล์ของขั้นนั้น</p>
+          <div class="flow-picture" id="flowPicture"></div>
+          <div class="flow-detail" id="flowDetail"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <section class="result" id="result" aria-live="polite" hidden></section>
+
+  <footer class="bar">
+    <button class="btn only-small" id="filesOpen" type="button"><svg><use href="#i-files"/></svg><span>ไฟล์</span></button>
+    <ol class="steps" id="steps" aria-label="ขั้นตอน"><li>แก้ไข</li><li>ตรวจ</li><li>ใช้งานจริง</li></ol>
+    <span class="count" id="draftCount"></span>
+    <button class="btn primary" id="mainButton" type="button" disabled>ตรวจ</button>
+  </footer>
+
+  <dialog id="gate" aria-labelledby="gateTitle">
+    <form id="gateForm" method="dialog">
+      <h2 id="gateTitle"></h2>
+      <p id="gateText"></p>
+      <div id="gateUserRow"><label for="gateUser">ชื่อผู้ใช้</label><input id="gateUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+      <div id="gatePasswordRow">
+        <label for="gatePassword" id="gatePasswordLabel"></label>
+        <input id="gatePassword" type="password" autocomplete="current-password" aria-describedby="gateError">
+        <label class="check"><input id="gateShow" type="checkbox"><span>แสดงรหัสผ่าน</span></label>
+      </div>
+      <p class="error" id="gateError" role="alert"></p>
+      <div class="actions"><a class="btn quiet" id="gateLeave" href="./">กลับหน้าควบคุม</a><button class="btn primary" id="gateButton" type="submit"></button></div>
+    </form>
+  </dialog>
+
+  <dialog class="big" id="review" aria-labelledby="reviewTitle">
+    <header><h2 id="reviewTitle">ที่จะเปลี่ยน</h2><button class="btn quiet icon" type="button" data-close aria-label="ปิด"><svg><use href="#i-close"/></svg></button></header>
+    <div class="scroll" id="reviewDiff" tabindex="0" aria-label="ความต่างของไฟล์"></div>
+    <form id="publishForm">
+      <p id="reviewInfo"></p>
+      <label for="noteInput">แก้อะไรไป เขียนสั้น ๆ</label>
+      <input id="noteInput" type="text" maxlength="200" autocomplete="off" aria-describedby="noteError">
+      <p class="error" id="noteError" role="alert"></p>
+      <div class="actions"><button class="btn quiet" type="button" data-close>กลับไปแก้</button><button class="btn primary" id="publishButton" type="submit">ใช้งานจริง</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="big" id="history" aria-labelledby="historyTitle">
+    <header><h2 id="historyTitle">ประวัติการแก้</h2><button class="btn quiet icon" type="button" data-close aria-label="ปิด"><svg><use href="#i-close"/></svg></button></header>
+    <div class="scroll" id="historyList"></div>
+  </dialog>
+
+  <dialog id="progress" aria-labelledby="progressTitle">
+    <h2 id="progressTitle"></h2>
+    <ol class="stages" id="progressStages"></ol>
+    <div id="progressText" role="status"></div>
+    <div class="actions"><a class="btn quiet" id="progressOpen" href="./" target="_blank" rel="noopener">เปิดหน้าเว็บดูผล</a><button class="btn" id="progressFlash" type="button" hidden>ลงบอร์ด ESP32</button><button class="btn" id="progressSend" type="button" hidden>ส่งขึ้น Pi</button><button class="btn primary" id="progressClose" type="button">เสร็จแล้ว</button></div>
+  </dialog>
+
+  <dialog id="ask" aria-labelledby="askTitle">
+    <form method="dialog">
+      <h2 id="askTitle"></h2><p id="askText"></p>
+      <div class="actions"><button class="btn quiet" value="no">ยกเลิก</button><button class="btn primary" id="askYes" value="yes"></button></div>
+    </form>
+  </dialog>
+
+  <dialog id="flash" aria-labelledby="flashTitle">
+    <h2 id="flashTitle">ลงโปรแกรมในบอร์ด ESP32</h2>
+    <p>ครั้งแรกหลังแก้ ใช้เวลาแปลงโปรแกรม 2 ถึง 10 นาที ทำตอนที่ไม่มีประกาศ</p>
+    <button class="choice" id="flashWifi" type="button"><b>ผ่าน Wi-Fi</b><span>บอร์ดใช้งานอยู่แล้วและออนไลน์ ค่า Wi-Fi กับโซนเดิมไม่หาย</span></button>
+    <button class="choice" id="flashUsb" type="button"><b>ผ่านสาย USB</b><span>บอร์ดใหม่ หรือลงผ่าน Wi-Fi ไม่ได้</span></button>
+    <div class="actions"><button class="btn quiet" type="button" data-close>ยกเลิก</button></div>
+  </dialog>
+
+  <dialog id="newFile" aria-labelledby="newFileTitle">
+    <form id="newFileForm">
+      <h2 id="newFileTitle">สร้างไฟล์ใหม่</h2>
+      <label for="newFileFolder">โฟลเดอร์</label><select id="newFileFolder"></select>
+      <label for="newFileName">ชื่อไฟล์ ภาษาอังกฤษ มีนามสกุล เช่น my-page.css</label>
+      <input id="newFileName" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="newFileError">
+      <p class="error" id="newFileError" role="alert"></p>
+      <div class="actions"><button class="btn quiet" type="button" data-close>ยกเลิก</button><button class="btn primary" type="submit">สร้าง</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <iframe id="parser" src="static/code/parse.html?v={{v}}" sandbox="allow-scripts" title="ตัวตรวจ JavaScript" hidden></iframe>
+
+  <script src="static/code/vendor/codemirror.js?v={{v}}"></script>
+  <script src="static/code/core.js?v={{v}}"></script>
+  <script src="static/code/gate.js?v={{v}}"></script>
+  <script src="static/code/editor.js?v={{v}}"></script>
+  <script src="static/code/files.js?v={{v}}"></script>
+  <script src="static/code/flow.js?v={{v}}"></script>
+  <script src="static/code/home.js?v={{v}}"></script>
+  <script src="static/code/main.js?v={{v}}"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Lean dependencies for Orange Pi Lite (armv7l, 512MB RAM) & portable Linux Master
+# Excludes piper-tts/onnxruntime, paramiko, scp, pytest, httpx, uvicorn[standard]
+fastapi
+uvicorn
+websockets
+python-multipart
+apscheduler
+edge-tts>=7.3.1
+gTTS>=2.5.4
+pydantic

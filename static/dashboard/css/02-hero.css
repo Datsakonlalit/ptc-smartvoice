@@ -1,0 +1,246 @@
+    /* ==========================================================================
+
+       HERO SECTION BANNER (MURATA INSTITUTIONAL STYLE)
+
+       ========================================================================== */
+
+    .hero-container-wrap {
+
+      padding: 18px 24px 0 24px;
+
+      flex-shrink: 0;
+
+      width: 100%;
+
+      box-sizing: border-box;
+
+    }
+
+    .hero-section-card {
+
+      position: relative;
+
+      overflow: hidden;
+
+      height: 132px;
+
+      background: linear-gradient(90deg, #FFFFFF 0%, #FFFFFF 65%, #F8FAFC 100%);
+
+      border: 1px solid #ECEEF2;
+
+      border-radius: 16px;
+
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      box-sizing: border-box;
+
+    }
+
+    .hero-content,
+
+    .hero-content-left {
+
+      position: relative;
+
+      z-index: 2;
+
+      padding: 20px 28px;
+
+      max-width: 65%;
+
+      display: flex;
+
+      flex-direction: column;
+
+      justify-content: center;
+
+      box-sizing: border-box;
+
+    }
+
+    .hero-institution-tag {
+
+      font-size: 11.5px;
+
+      font-weight: 600;
+
+      color: #8B0016;
+
+      letter-spacing: 0.2px;
+
+      margin-bottom: 4px;
+
+      line-height: 1.3;
+
+    }
+
+    .hero-title {
+
+      font-size: 21px;
+
+      font-weight: 700;
+
+      color: #0F172A;
+
+      margin: 0;
+
+      line-height: 1.25;
+
+      letter-spacing: -0.3px;
+
+    }
+
+    .hero-crimson-line {
+
+      width: 36px;
+
+      height: 3px;
+
+      background: #8B0016;
+
+      border-radius: 2px;
+
+      margin: 8px 0;
+
+    }
+
+    .hero-subtitle {
+
+      font-size: 13.5px;
+
+      color: #64748B;
+
+      margin: 0;
+
+      line-height: 1.4;
+
+      white-space: nowrap;
+
+      overflow: hidden;
+
+      text-overflow: ellipsis;
+
+    }
+
+    .hero-banner-img {
+
+      position: absolute;
+
+      top: 0;
+
+      right: 0;
+
+      height: 100%;
+
+      width: auto;
+
+      z-index: 1;
+
+      pointer-events: none;
+
+      user-select: none;
+
+      opacity: 0.92;
+
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.08) 18%, rgba(0, 0, 0, 0.45) 45%, rgba(0, 0, 0, 0.88) 75%, #000000 100%);
+
+      mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.08) 18%, rgba(0, 0, 0, 0.45) 45%, rgba(0, 0, 0, 0.88) 75%, #000000 100%);
+
+    }
+
+    @media (max-width: 768px) {
+
+      .hero-container-wrap {
+
+        padding: 12px 12px 0 12px !important;
+
+      }
+
+      .hero-section-card {
+
+        height: auto;
+
+        min-height: 108px;
+
+      }
+
+      .hero-content,
+
+      .hero-content-left {
+
+        max-width: 78%;
+
+        padding: 16px 18px;
+
+      }
+
+      .hero-institution-tag {
+
+        font-size: 10.5px;
+
+      }
+
+      .hero-title {
+
+        font-size: 16.5px;
+
+        white-space: nowrap;
+
+      }
+
+      .hero-subtitle {
+
+        font-size: 12px;
+
+        white-space: normal;
+
+      }
+
+      .hero-banner-img {
+
+        opacity: 0.22;
+
+      }
+
+    }
+
+    /* Studio Editing Banner */
+
+    .studio-editing-banner {
+
+      grid-column: 1 / -1;
+
+      width: 100%;
+
+      box-sizing: border-box;
+
+      background: #FEF3C7;
+
+      border: 1px solid #FCD34D;
+
+      border-radius: 12px;
+
+      padding: 10px 16px;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      color: #92400E;
+
+      font-size: 13.5px;
+
+      font-weight: 500;
+
+      margin-bottom: 4px;
+
+    }
+

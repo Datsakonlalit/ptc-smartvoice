@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="PTC SmartVoice Auto-PA Logo">
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#800020"/>
+  <rect x="10" y="10" width="108" height="108" rx="22" fill="none" stroke="#C89B3C" stroke-width="2.5" stroke-opacity="0.85"/>
+  <path d="M 60 22 A 42 42 0 0 0 60 106" fill="none" stroke="#111111" stroke-width="9" stroke-linecap="butt" stroke-opacity="0.32"/>
+  <path d="M 60 26 A 38 38 0 0 0 60 102" fill="none" stroke="#C89B3C" stroke-width="6.5" stroke-linecap="round"/>
+  <g fill="#C89B3C">
+    <rect x="47" y="16" width="8" height="10" rx="2" transform="rotate(-14 51 21)"/>
+    <rect x="27" y="27" width="8" height="10" rx="2" transform="rotate(-48 31 32)"/>
+    <rect x="16" y="47" width="10" height="8" rx="2" transform="rotate(-14 21 51)"/>
+    <rect x="16" y="73" width="10" height="8" rx="2" transform="rotate(14 21 77)"/>
+    <rect x="27" y="91" width="8" height="10" rx="2" transform="rotate(48 31 96)"/>
+    <rect x="47" y="102" width="8" height="10" rx="2" transform="rotate(14 51 107)"/>
+  </g>
+  <rect x="36" y="52" width="15" height="24" rx="4" fill="#FFFFFF"/>
+  <path d="M 51 52 L 75 37 C 77.5 35.5 80 37.3 80 40.2 L 80 87.8 C 80 90.7 77.5 92.5 75 91 L 51 76 Z" fill="#FFFFFF"/>
+  <rect x="40" y="57" width="5" height="14" rx="2" fill="#111111"/>
+  <path d="M 46 76 L 52 93 C 53 96 56.5 97 59 95.5 C 61 94.3 61.8 91.8 61 89.5 L 56 76 Z" fill="#C89B3C"/>
+  <path d="M 88 51 A 16 16 0 0 1 88 77" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M 97 42 A 27 27 0 0 1 97 86" fill="none" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="round" stroke-opacity="0.92"/>
+  <path d="M 106 33 A 38 38 0 0 1 106 95" fill="none" stroke="#C89B3C" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="80" cy="64" r="3.5" fill="#111111"/>
+</svg>

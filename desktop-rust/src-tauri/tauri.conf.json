@@ -1,0 +1,38 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "PTC Voice",
+  "version": "2.0.0",
+  "identifier": "th.ac.ptc.smartvoice.remote",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "PTC Voice",
+        "width": 1180,
+        "height": 740,
+        "minWidth": 960,
+        "minHeight": 640,
+        "resizable": true,
+        "visible": false,
+        "backgroundColor": "#F7F6F3",
+        "center": true,
+        "decorations": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' tauri: asset:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: asset:; connect-src 'self' http://127.0.0.1:* http://localhost:* http://192.168.*:* http://10.*:* https://*.ts.net ipc: http://ipc.localhost; frame-src http://127.0.0.1:*",
+      "dangerousDisableAssetCspModification": ["script-src", "style-src"]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": [
+      "icons/icon.ico",
+      "icons/icon.png"
+    ]
+  }
+}

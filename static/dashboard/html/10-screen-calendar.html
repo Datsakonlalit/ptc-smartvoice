@@ -1,0 +1,130 @@
+      <!-- ==================================================================
+
+           แท็บที่ 1: ตารางประกาศ (หน้าแรกเริ่มต้น)
+
+           ================================================================== -->
+
+      <section id="screen-calendar" class="app-screen active">
+
+        <!-- กล่องตารางปฏิทินแบบไร้รอยต่อ (เน้นข้อความชัดเจน ไม่มีไอคอนรบกวนสายตา) -->
+
+        <div class="calendar-container">
+
+          <!-- แถบสลับชุดโปรไฟล์ตารางเวลา (Must-Have #1) -->
+          <div class="cal-profile-bar" id="scheduleProfileBar">
+            <div class="cal-profile-left">
+              <span class="cal-profile-label">ชุดโปรไฟล์ตารางเวลา:</span>
+              <span class="cal-profile-active-pill" id="activeScheduleProfilePill">ตารางเรียนปกติ</span>
+            </div>
+            <div class="cal-profile-btns" id="scheduleProfileButtons">
+              <button type="button" class="cal-profile-btn active" onclick="activateScheduleProfile('ตารางเรียนปกติ')">ตารางเรียนปกติ</button>
+              <button type="button" class="cal-profile-btn" onclick="activateScheduleProfile('ตารางสอบ')">ตารางสอบ</button>
+              <button type="button" class="cal-profile-btn" onclick="activateScheduleProfile('วันกีฬาสี')">วันกีฬาสี</button>
+              <button type="button" class="cal-profile-btn custom" id="btnCustomScheduleProfile" onclick="promptCustomScheduleProfile()">+ กำหนดเอง</button>
+            </div>
+          </div>
+
+          <div class="cal-header-bar">
+
+            <!-- กลุ่มซ้าย: ปุ่มข้อความ [วันนี้] [ก่อนหน้า] [ถัดไป] + วันที่ภาษาไทยตัวหนา -->
+
+            <div class="cal-header-row-1" style="gap:8px; flex-wrap:wrap;">
+
+              <button type="button" class="cal-text-btn" id="btnCalToday" onclick="goToTodayCalendar()">วันนี้</button>
+
+              <button type="button" class="cal-text-btn" onclick="calendarNavigate(-1)">ก่อนหน้า</button>
+
+              <button type="button" class="cal-text-btn" onclick="calendarNavigate(1)">ถัดไป</button>
+
+              <span class="badge-pill today-system-indicator" id="todaySystemIndicator" style="display:none !important;"></span>
+
+              <div class="cal-date-title" style="margin-left:4px;">
+                <span id="calendarDateHeader">วันพุธที่ 18 พฤศจิกายน 2569</span>
+              </div>
+
+            </div>
+
+            <!-- กลุ่มขวา: สลับมุมมองแบบข้อความ + ปุ่มเพิ่มประกาศใหม่ -->
+
+            <div class="cal-header-row-2" style="gap:8px; flex-wrap:wrap;">
+
+              <div class="view-switcher-group">
+
+                <button type="button" class="view-btn active" id="btnModeList" onclick="setCalendarViewMode('list')">รายการ</button>
+
+                <button type="button" class="view-btn" id="btnModeDay" onclick="setCalendarViewMode('day')">ไทม์ไลน์</button>
+
+                <button type="button" class="view-btn" id="btnModeWeek" onclick="setCalendarViewMode('week')">สัปดาห์</button>
+
+                <button type="button" class="view-btn" id="btnModeMonth" onclick="setCalendarViewMode('month')">เดือน</button>
+
+              </div>
+
+              <button type="button" class="cal-text-btn" id="btnShowSidePanel" onclick="toggleCalendarSidePanel()" style="display:none;">แสดงรายการ</button>
+
+              <button type="button" class="cal-text-btn primary" onclick="switchMainTab('studio')">เพิ่มประกาศใหม่</button>
+
+            </div>
+
+          </div>
+
+          <!-- แถบสรุปสถานะประจำวัน (3 การ์ด ข้อความชัดเจน ไม่มีไอคอน) -->
+          <div class="cal-summary-grid" id="calendarSummaryStrip">
+            <div class="cal-summary-card">
+              <span class="cal-summary-label">รายการวันนี้</span>
+              <strong class="cal-summary-value tabular-nums" id="calSummaryTotal">0 รายการ</strong>
+              <span class="cal-summary-sub" id="calSummaryTotalSub">ตามวันที่ที่เลือก</span>
+            </div>
+            <div class="cal-summary-card">
+              <span class="cal-summary-label">รอออกอากาศ</span>
+              <strong class="cal-summary-value tabular-nums" id="calSummaryPending">0 รายการ</strong>
+              <span class="cal-summary-sub" id="calSummaryPendingSub">เปิดใช้งานอยู่</span>
+            </div>
+            <div class="cal-summary-card">
+              <span class="cal-summary-label">รอบถัดไป</span>
+              <strong class="cal-summary-value accent tabular-nums" id="calSummaryNext">ไม่มีรอบถัดไป</strong>
+              <span class="cal-summary-sub" id="calSummaryNextSub">ยังไม่มีคิวรอประกาศ</span>
+            </div>
+          </div>
+
+          <!-- แถบแจ้งเตือนเด่นชัดเมื่อวันที่เลือกตรงกับวันหยุด / ปิดเทอม / โหมดพักระบบ -->
+
+          <div id="calendarHolidayBanner" class="holiday-alert-banner" style="display:none;">
+
+            <span id="calendarHolidayBannerText"></span>
+
+          </div>
+
+          <!-- พื้นที่เนื้อหาตารางประกาศ -->
+
+          <div class="calendar-layout-wrapper mode-list" id="calendarLayoutWrapper">
+
+            <div class="calendar-main-pane">
+
+              <div class="calendar-content-area" id="calendarContainer">
+
+                <!-- Injected via JavaScript -->
+
+              </div>
+
+            </div>
+
+            <!-- Draggable Resizer Handle -->
+            <div class="calendar-resizer-handle" id="calendarResizerHandle" title="ลากเพื่อปรับขนาด • ดับเบิลคลิกเพื่อรีเซ็ต">
+              <div class="resizer-grip-pill"></div>
+            </div>
+
+            <div class="calendar-detail-pane" id="calendarDetailPane">
+
+              <!-- Injected via JavaScript: renderDailyDetailPanel() -->
+
+              <div id="dailyDetailPanel"></div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+

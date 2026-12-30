@@ -1,0 +1,1083 @@
+    /* =====================================================================
+       MOBILE POLISH OVERRIDES (<= 768px) — UI/UX PRO MAX SWISS PRECISION
+       Placed last in <style> so desktop rules never override mobile layout
+       ===================================================================== */
+    @media (max-width: 768px) {
+      /* 1. Factory Reset Card: eliminate 240px column flex-basis empty gap */
+      #settingsFactoryResetCard {
+        padding: 14px !important;
+      }
+      #settingsFactoryResetCard .factory-reset-row {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+      }
+      #settingsFactoryResetCard .factory-reset-meta {
+        flex: 0 0 auto !important;
+        min-height: 0 !important;
+        gap: 4px !important;
+      }
+      #settingsFactoryResetCard .factory-reset-actions {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+        width: 100% !important;
+      }
+      #btnOpenFactoryResetModal {
+        width: 100% !important;
+        justify-content: center !important;
+      }
+
+      /* 2. History Notice Bar: clean 2-row stack so bulk-delete never crushes text */
+      #screen-history .history-notice-bar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        flex-wrap: nowrap !important;
+        gap: 10px !important;
+        padding: 12px !important;
+      }
+      #screen-history .history-notice-bar > div:first-child {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 2px !important;
+        flex: 0 0 auto !important;
+        width: 100% !important;
+      }
+      #screen-history .history-notice-bar .history-notice-text {
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: unset !important;
+        font-size: 13.5px !important;
+      }
+      #screen-history .history-notice-bar > div:last-child {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        width: 100% !important;
+      }
+      #screen-history .history-notice-bar > div:last-child .preset-u-btn {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        padding: 0 10px !important;
+        font-size: 12.5px !important;
+        justify-content: center !important;
+      }
+      #screen-history .history-table td:nth-child(2) {
+        white-space: nowrap !important;
+        font-size: 11.5px !important;
+      }
+
+      /* 3. Studio Repeat Pattern: strict 2x2 grid so 'เสาร์ - อาทิตย์' never overflows */
+      #screen-studio .chip-group#patternChipGroup {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+        overflow: visible !important;
+        width: 100% !important;
+      }
+      #screen-studio .chip-group#patternChipGroup .chip-btn {
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 36px !important;
+        padding: 0 10px !important;
+        font-size: 12.5px !important;
+        white-space: nowrap !important;
+        justify-content: center !important;
+        text-align: center !important;
+        box-sizing: border-box !important;
+      }
+
+      /* 4. Calendar Mobile-Only List Mode & Refined Header */
+      #screen-calendar .cal-header-bar {
+        padding: 12px !important;
+        gap: 10px !important;
+      }
+      #screen-calendar .cal-header-row-2 .view-switcher-group,
+      #screen-calendar .view-switcher-group {
+        display: none !important;
+      }
+      #screen-calendar .cal-header-row-1 {
+        gap: 6px !important;
+      }
+      #screen-calendar .cal-header-row-1 .cal-text-btn {
+        min-height: 38px !important;
+        font-size: 13px !important;
+      }
+      #screen-calendar .cal-date-title {
+        font-size: 15px !important;
+        padding: 2px 0 !important;
+      }
+      #screen-calendar .cal-header-row-2 {
+        margin-top: 0 !important;
+      }
+      #screen-calendar .cal-header-row-2 .cal-text-btn.primary {
+        width: 100% !important;
+        min-height: 42px !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+      }
+      #screen-calendar .cal-summary-grid {
+        gap: 6px !important;
+      }
+      #screen-calendar .cal-summary-card {
+        padding: 9px 8px !important;
+        min-width: 0 !important;
+      }
+      #screen-calendar .cal-summary-label {
+        font-size: 11px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+      #screen-calendar .cal-summary-value {
+        font-size: 14.5px !important;
+        white-space: nowrap !important;
+      }
+      #screen-calendar .cal-list-actions .cal-text-btn {
+        min-height: 36px !important;
+        font-size: 11.5px !important;
+        padding: 0 4px !important;
+      }
+      /* Mobile Quick View Modal: compact 2-col meta grid + 2x2 uniform footer */
+      #scheduleQuickViewModal .sched-qv-meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+      #scheduleQuickViewModal .sched-qv-meta-item {
+        padding: 8px 10px !important;
+      }
+      #scheduleQuickViewModal .sched-qv-meta-item:last-child:nth-child(odd) {
+        grid-column: 1 / -1 !important;
+      }
+      #scheduleQuickViewModal #schedQvFooter {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+      #scheduleQuickViewModal #schedQvFooter .cal-text-btn {
+        width: 100% !important;
+        min-height: 38px !important;
+        justify-content: center !important;
+      }
+
+      /* 5. Calendar List Row Card: pin status pill on top row with time */
+      #screen-calendar .cal-list-row {
+        position: relative !important;
+        padding: 12px 12px 12px 14px !important;
+        gap: 8px !important;
+      }
+      #screen-calendar .cal-list-time-col {
+        padding-right: 104px !important;
+      }
+      #screen-calendar .cal-list-title-row {
+        display: block !important;
+      }
+      #screen-calendar .cal-list-title-row > .badge-pill {
+        position: absolute !important;
+        top: 11px !important;
+        right: 12px !important;
+        margin: 0 !important;
+        white-space: nowrap !important;
+      }
+
+      /* 6. Calendar Timeline View: single-line '09:00 น.' without wrapping 'น.' */
+      #screen-calendar .timeline-hour-slot .hour-label {
+        width: 64px !important;
+        min-width: 64px !important;
+        padding: 10px 6px !important;
+        font-size: 11px !important;
+        white-space: nowrap !important;
+      }
+      #screen-calendar .current-time-marker {
+        left: 63px !important;
+      }
+
+      /* 7. Calendar Week View: smooth horizontal scroll with readable columns */
+      #calendarContainer {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+      }
+      .month-grid-table.week-view-table {
+        min-width: 640px !important;
+        width: 100% !important;
+      }
+      .month-grid-table.week-view-table .week-cells-grid {
+        min-height: 220px !important;
+      }
+      .month-grid-table.week-view-table .week-cell {
+        min-height: 200px !important;
+        padding: 5px !important;
+      }
+      .month-grid-table.week-view-table .month-event-item {
+        padding: 4px 6px 4px 12px !important;
+        gap: 4px !important;
+      }
+
+      /* 8. Calendar Month View: fit all 7 columns inside 375px & remove duplicate count */
+      .month-grid-table.month-view-table {
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+      .month-grid-table.month-view-table .month-day-headers > div {
+        font-size: 11px !important;
+        padding: 6px 2px !important;
+        min-width: 0 !important;
+      }
+      .month-grid-table.month-view-table .month-cell {
+        min-width: 0 !important;
+        min-height: 58px !important;
+        padding: 5px 2px !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 4px !important;
+      }
+      .month-grid-table.month-view-table .month-cell > div:first-child {
+        justify-content: center !important;
+        width: 100% !important;
+      }
+      .month-grid-table.month-view-table .month-count-label {
+        display: none !important;
+      }
+      .month-grid-table.month-view-table .month-events-desktop {
+        display: none !important;
+      }
+      .month-grid-table.month-view-table .month-mobile-pill {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 10px !important;
+        line-height: 1.2 !important;
+        padding: 2px 6px !important;
+        margin: 0 auto !important;
+        white-space: nowrap !important;
+        max-width: 100% !important;
+      }
+    }
+    /* =====================================================================
+       PRESETS LIBRARY COMPACT DENSITY & COLLAPSIBLE UPLOAD (ALL VIEWPORTS)
+       Shows 2-3+ preset rows immediately on laptop (1280x720 / 1366x768)
+       ===================================================================== */
+    #screen-presets .presets-screen-container {
+      gap: 10px !important;
+    }
+    #screen-presets .preset-toolbar-card {
+      padding: 10px 14px !important;
+    }
+    #screen-presets #presetUploadBox {
+      padding: 10px 14px !important;
+      gap: 0 !important;
+    }
+    #screen-presets #presetUploadBox.is-open {
+      gap: 10px !important;
+    }
+    #screen-presets #presetUploadBox .preset-upload-toggle-btn {
+      display: inline-flex !important;
+    }
+    #screen-presets #presetUploadBox .preset-upload-grid {
+      display: none !important;
+    }
+    #screen-presets #presetUploadBox.is-open .preset-upload-grid {
+      display: grid !important;
+    }
+    #screen-presets .preset-filter-bar {
+      padding: 8px 12px !important;
+    }
+    #screen-presets .presets-grid {
+      gap: 8px !important;
+    }
+    #screen-presets .preset-row-item {
+      padding: 10px 14px !important;
+    }
+
+    /* =====================================================================
+       SETTINGS POWER CARDS — BALANCED LAPTOP/DESKTOP SWISS GRID (>= 769px)
+       Eliminates lopsided wrapping & empty voids on 1280x720 / 1366x768
+       ===================================================================== */
+    @media (min-width: 769px) {
+      #screen-settings .settings-container {
+        gap: 12px !important;
+      }
+      #settingsPowerConfigCard:not(.settings-cat-hidden) {
+        padding: 16px 18px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+      }
+      #settingsRelayCard .card-title-bar,
+      #settingsPowerConfigCard .card-title-bar {
+        min-height: 38px !important;
+        padding-bottom: 10px !important;
+        border-bottom: 1px solid #F1F5F9 !important;
+        margin-bottom: 0 !important;
+      }
+      #settingsRelayCard .speaker-visual-stage {
+        margin: 0 !important;
+        padding: 10px 14px !important;
+      }
+      #settingsRelayCard .control-row {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+        margin-top: auto !important;
+        padding-top: 10px !important;
+        border-top: 1px solid #F1F5F9 !important;
+      }
+      #settingsRelayCard .control-meta {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+        width: 100% !important;
+      }
+      #settingsRelayCard .relay-readback-badge {
+        margin-top: 0 !important;
+      }
+      #settingsRelayCard .control-row > div:last-child {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+        gap: 10px !important;
+        width: 100% !important;
+      }
+      #settingsRelayCard #settingManualAutoOffSeconds,
+      #settingsRelayCard #btnTogglePower {
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 38px !important;
+        justify-content: center !important;
+      }
+      #settingsHardwareMonitorCard {
+        padding: 14px 18px !important;
+      }
+    }
+
+    /* =====================================================================
+       DESKTOP CALENDAR SCROLL CHAIN FIX (>= 1025px)
+       Overrides legacy min-height: 560px so 1280x720 / 1366x768 laptops
+       scroll cleanly to the very last item in List, Timeline, Week, Month
+       ===================================================================== */
+    @media (min-width: 1025px) {
+      #screen-calendar .calendar-container {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+      }
+      #screen-calendar #calendarLayoutWrapper {
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+        height: 0 !important;
+        overflow: hidden !important;
+        align-items: stretch !important;
+      }
+      #screen-calendar .calendar-main-pane {
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+      }
+      #screen-calendar #calendarContainer {
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        overflow-y: auto !important;
+      }
+      #screen-calendar #dayTimelineWrapper {
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        overflow-y: auto !important;
+      }
+      #screen-calendar #calendarDetailPane {
+        min-height: 0 !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        overflow-y: auto !important;
+      }
+      #screen-calendar #dailyDetailPanel {
+        min-height: 0 !important;
+      }
+    }
+    /* Emergency Stop stays clickable above #globalLoadingOverlay (z-index: 9999) */
+    body.system-busy .top-command-bar {
+      z-index: 10005 !important;
+    }
+    body.system-busy .btn-emergency {
+      position: relative !important;
+      z-index: 10006 !important;
+      pointer-events: auto !important;
+    }
+    /* Lightweight GPU-only Top Slim Progress Bar (0 blur, 0 layout thrash) */
+    #topSlimProgressBar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 10020;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      background: rgba(139, 0, 22, 0.12);
+    }
+    #topSlimProgressBar.active {
+      opacity: 1;
+    }
+    #topSlimProgressBar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 42%;
+      background: linear-gradient(90deg, transparent 0%, #9B1C1C 40%, #DC2626 60%, transparent 100%);
+      transform: translateX(-100%);
+      will-change: transform;
+    }
+    #topSlimProgressBar.active::after {
+      animation: topSlimSlide 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes topSlimSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(340%); }
+    }
+    .v3-auth-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      height: 34px;
+      padding: 0 5px 0 12px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      flex-shrink: 0;
+    }
+    .v3-auth-bar.is-visible {
+      display: inline-flex;
+    }
+    .v3-auth-user {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #1E293B;
+      max-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .v3-auth-user::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10B981;
+      flex-shrink: 0;
+    }
+    .v3-auth-logout-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 26px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid #FECDD3;
+      background: #FFF1F2;
+      color: #800020;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .v3-auth-logout-btn:hover {
+      background: #800020;
+      color: #FFFFFF;
+      border-color: #800020;
+    }
+    .v3-mobile-logout-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid #FECDD3;
+      background: #FFF1F2;
+      color: #800020;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .v3-mobile-logout-btn.is-visible {
+      display: inline-flex;
+    }
+    .v3-nodes-badge-header {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      color: #065F46;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: transform 120ms ease, box-shadow 140ms ease, background-color 140ms ease;
+      flex-shrink: 0;
+    }
+    .v3-nodes-badge-header:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+    }
+    .v3-nodes-badge-header.is-visible {
+      display: inline-flex;
+    }
+    .v3-nodes-badge-header .v3-nodes-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10B981;
+      flex-shrink: 0;
+    }
+    .v3-nodes-badge-header .v3-nodes-ratio {
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #047857;
+    }
+    .v3-nodes-badge-header.is-partial {
+      background: #FFFBEB;
+      border-color: #FDE68A;
+      color: #92400E;
+    }
+    .v3-nodes-badge-header.is-partial .v3-nodes-dot {
+      background: #F59E0B;
+    }
+    .v3-nodes-badge-header.is-partial .v3-nodes-ratio {
+      background: rgba(245, 158, 11, 0.16);
+      color: #B45309;
+    }
+    .v3-nodes-badge-header.is-offline {
+      background: #FEF2F2;
+      border-color: #FECACA;
+      color: #991B1B;
+    }
+    .v3-nodes-badge-header.is-offline .v3-nodes-dot {
+      background: #EF4444;
+    }
+    .v3-nodes-badge-header.is-offline .v3-nodes-ratio {
+      background: rgba(239, 68, 68, 0.14);
+      color: #B91C1C;
+    }
+    .v3-nodes-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .v3-node-card {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+    .v3-node-card.is-online {
+      border-color: #86EFAC;
+      background: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .v3-node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .v3-node-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .v3-node-board-wrap {
+      width: 114px;
+      height: 74px;
+      border-radius: 8px;
+      border: 1px solid #D8D4CC;
+      background: #FBFBF9;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .v3-node-card.is-online .v3-node-board-wrap {
+      border-color: #1C1917;
+    }
+    .v3-node-dither-canvas {
+      display: block;
+      width: 106px;
+      height: 68px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .v3-rename-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      color: #475569;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+    }
+    .v3-rename-btn:hover {
+      border-color: #800020;
+      color: #800020;
+      background: #FDF2F4;
+    }
+    .v3-rename-form {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .v3-rename-input {
+      height: 30px;
+      min-width: 180px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid #800020;
+      background: #FFFFFF;
+      color: #0F172A;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: inherit;
+    }
+    .v3-rename-input:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(128, 0, 32, 0.12);
+    }
+    .v3-node-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .v3-node-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.3;
+    }
+    .v3-node-id {
+      font-size: 12px;
+      color: #64748B;
+      margin-top: 2px;
+    }
+    .v3-node-status {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .v3-node-status.online {
+      background: #ECFDF5;
+      color: #059669;
+      border: 1px solid #A7F3D0;
+    }
+    .v3-node-status.offline {
+      background: #FEF2F2;
+      color: #B91C1C;
+      border: 1px solid #FECACA;
+    }
+    .v3-node-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(110px, 1fr));
+      gap: 8px;
+      flex: 1 1 420px;
+      max-width: 560px;
+    }
+    .v3-node-meta-pill {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 2px;
+      min-width: 0;
+    }
+    .v3-node-meta-pill span:first-child {
+      font-size: 11px;
+      color: #64748B;
+      white-space: nowrap;
+    }
+    .v3-node-meta-pill span:last-child {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0F172A;
+      white-space: nowrap;
+    }
+    .v3-node-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #E2E8F0;
+      flex-wrap: wrap;
+    }
+    .v3-node-vol-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 260px;
+      max-width: 400px;
+      min-width: 0;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 6px 10px;
+    }
+    .v3-node-vol-box input[type="range"] {
+      flex: 1;
+      min-width: 80px;
+      accent-color: #800020;
+      cursor: pointer;
+    }
+    .v3-node-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .v3-node-toggle-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .v3-node-relay-btns {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .v3-relay-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 7px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #1E293B;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    .v3-relay-btn:hover:not(:disabled) {
+      background: #F1F5F9;
+      border-color: #94A3B8;
+    }
+    .v3-relay-btn.is-on {
+      border-color: #800020;
+      background: #800020;
+      color: #FFFFFF;
+    }
+    .v3-relay-btn.is-danger {
+      color: #B91C1C;
+      border-color: #FECACA;
+      background: #FEF2F2;
+    }
+    .v3-relay-btn.is-danger:hover:not(:disabled) {
+      background: #FEE2E2;
+    }
+    .v3-relay-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .v3-nodes-empty {
+      margin-top: 12px;
+      padding: 24px 18px;
+      border-radius: 10px;
+      border: 1px dashed #CBD5E1;
+      background: #F8FAFC;
+      text-align: center;
+      color: #64748B;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .v3-studio-zone-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      margin-bottom: 10px;
+    }
+    .v3-studio-zone-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .v3-studio-zone-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: #059669;
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+    @media (max-width: 767px) {
+      .v3-node-meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-width: none;
+        width: 100%;
+      }
+      .v3-node-vol-box {
+        max-width: none;
+        width: 100%;
+      }
+    }
+
+    .v3-zone-checkbox-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .v3-zone-check-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      font-size: 12px;
+      font-weight: 500;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .v3-zone-check-item:hover {
+      border-color: #94A3B8;
+      background: #F8FAFC;
+    }
+    .v3-zone-check-item.is-checked {
+      border-color: var(--accent-maroon, #800020);
+      background: #FFF1F2;
+      color: var(--accent-maroon, #800020);
+      font-weight: 600;
+    }
+    .v3-zone-check-item input[type="checkbox"] {
+      accent-color: var(--accent-maroon, #800020);
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      cursor: pointer;
+    }
+    .v3-zone-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .v3-zone-dot.online { background: #10B981; }
+    .v3-zone-dot.offline { background: #94A3B8; }
+
+    /* Must-Have #1: Schedule Profile Switcher Bar */
+    .cal-profile-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      padding: 8px 14px;
+      background: #F8FAFC;
+      border-bottom: 1px solid #E2E8F0;
+      font-size: 12.5px;
+    }
+    .cal-profile-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cal-profile-label {
+      font-weight: 600;
+      color: #475569;
+      font-size: 12px;
+    }
+    .cal-profile-active-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--accent-maroon, #800020);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .cal-profile-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .cal-profile-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .cal-profile-btn:hover {
+      border-color: var(--accent-maroon, #800020);
+      color: var(--accent-maroon, #800020);
+    }
+    .cal-profile-btn.active {
+      background: #FFF1F2;
+      border-color: var(--accent-maroon, #800020);
+      color: var(--accent-maroon, #800020);
+    }
+    .cal-profile-btn.custom {
+      border-style: dashed;
+      color: #64748B;
+    }
+
+    /* Must-Have #3: System Health Alert Banner */
+    .sys-health-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      margin: 0 0 12px 0;
+      border-radius: 8px;
+      border: 1px solid #F59E0B;
+      background: #FEF3C7;
+      color: #92400E;
+      font-size: 13px;
+      line-height: 1.45;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .sys-health-banner.is-visible {
+      display: flex;
+    }
+    .sys-health-banner.is-critical {
+      border-color: #DC2626;
+      background: #FEE2E2;
+      color: #991B1B;
+    }
+    .sys-health-body {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+      flex: 1;
+    }
+    .sys-health-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(146, 64, 14, 0.14);
+      color: inherit;
+      flex-shrink: 0;
+    }
+    .sys-health-banner.is-critical .sys-health-tag {
+      background: rgba(153, 27, 27, 0.14);
+    }
+    .sys-health-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .sys-health-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid currentColor;
+      background: transparent;
+      color: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      opacity: 0.9;
+    }
+    .sys-health-btn:hover {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.35);
+    }
+    .v3-ver-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.3;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .v3-ver-pill.is-ok {
+      background: #ECFDF5;
+      color: #059669;
+      border: 1px solid #A7F3D0;
+    }
+    .v3-ver-pill.is-outdated {
+      background: #FEF3C7;
+      color: #B45309;
+      border: 1px solid #F59E0B;
+    }
+

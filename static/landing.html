@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PTC SmartVoice Auto-PA</title>
+  <meta name="description" content="ระบบประกาศเสียงอัตโนมัติ วิทยาลัยเทคนิคแพร่">
+  <link rel="icon" type="image/png" href="/static/favicon.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-main: 'Prompt', system-ui, -apple-system, sans-serif;
+      --paper: #F8F7F4;
+      --paper-alt: #F0EEE9;
+      --surface: #FFFFFF;
+      --ink: #141413;
+      --ink-secondary: #4A4A46;
+      --ink-muted: #6E6D67;
+      --border: #D8D4CC;
+      --border-strong: #1C1917;
+      --maroon: #800020;
+      --maroon-hover: #620018;
+      --maroon-soft: #FDF2F4;
+      --ok-bg: #ECFDF5;
+      --ok-border: #86EFAC;
+      --ok-ink: #065F46;
+      --ok-dot: #10B981;
+      --warn-bg: #FFFBEB;
+      --warn-border: #FCD34D;
+      --warn-ink: #92400E;
+      --warn-dot: #F59E0B;
+      --err-bg: #FEF2F2;
+      --err-border: #FCA5A5;
+      --err-ink: #991B1B;
+      --err-dot: #EF4444;
+      --shadow-editorial: 4px 4px 0 rgba(20, 20, 19, 0.08);
+      --shadow-card: 0 2px 10px rgba(20, 20, 19, 0.04);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(20, 20, 19, 0.06) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      font-family: var(--font-main);
+      font-size: 15.5px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, button, input, a {
+      font-family: var(--font-main);
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      letter-spacing: -0.015em;
+    }
+
+    /* GPU-Only 60fps Animations (transform & opacity only) */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    @keyframes pulseRing {
+      0% {
+        transform: scale(1);
+        opacity: 0.55;
+      }
+      70% {
+        transform: scale(2.2);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(2.2);
+        opacity: 0;
+      }
+    }
+
+    @keyframes ledBreathe {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    @keyframes wavePulse {
+      0%, 100% { opacity: 0.25; transform: scale(0.96); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+
+    .anim-in {
+      animation: fadeUp 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform, opacity;
+    }
+
+    .anim-d1 { animation-delay: 60ms; }
+    .anim-d2 { animation-delay: 130ms; }
+    .anim-d3 { animation-delay: 200ms; }
+    .anim-d4 { animation-delay: 260ms; }
+
+    .svg-led-pulse {
+      animation: ledBreathe 2.2s ease-in-out infinite;
+    }
+
+    .svg-wave {
+      transform-origin: center;
+      animation: wavePulse 1.1s ease-in-out infinite;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--maroon);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(248, 247, 244, 0.94);
+      backdrop-filter: blur(8px);
+      border-top: 3px solid var(--maroon);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .brand-frame {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+
+    .brand-name {
+      font-family: 'Prompt', sans-serif;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.2;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: 6px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 160ms ease, transform 140ms ease, box-shadow 160ms ease;
+    }
+
+    .btn-maroon {
+      background: var(--maroon);
+      color: #FFFFFF;
+      border-color: var(--maroon);
+      box-shadow: 3px 3px 0 rgba(20, 20, 19, 0.16);
+    }
+
+    .btn-maroon:hover {
+      background: var(--maroon-hover);
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 rgba(20, 20, 19, 0.22);
+    }
+
+    .btn-dark {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+      min-height: 40px;
+      padding: 0 16px;
+      font-size: 13.5px;
+    }
+
+    .btn-dark:hover {
+      background: #2C2A27;
+      transform: translateY(-1px);
+    }
+
+    .btn-maroon svg {
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-maroon:hover svg {
+      transform: translateX(3px);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-outline:hover {
+      background: var(--paper-alt);
+      transform: translateY(-1px);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 40px 0 30px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 32px;
+      align-items: stretch;
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border: 1px solid #E5B8C2;
+      background: var(--maroon-soft);
+      color: var(--maroon);
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      font-size: clamp(26px, 3.6vw, 38px);
+      font-weight: 700;
+      line-height: 1.24;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .hero-title span {
+      display: block;
+      color: var(--maroon);
+    }
+
+    .hero-desc {
+      margin: 0;
+      font-size: 15.5px;
+      color: var(--ink-secondary);
+      max-width: 48ch;
+    }
+
+    /* Dithering Visual Stage */
+    .dither-card {
+      margin: 0;
+      background: #FBFBF9;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      box-shadow: var(--shadow-editorial);
+      overflow: hidden;
+      display: flex;
+      min-height: 360px;
+    }
+
+    .dither-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: #FBFBF9;
+      overflow: hidden;
+    }
+
+    #ptcDitherCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Editorial Live Status Card */
+    .editorial-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-editorial);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .dot {
+      position: relative;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok-dot);
+      flex-shrink: 0;
+    }
+
+    .dot.is-live::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: inherit;
+      animation: pulseRing 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      pointer-events: none;
+    }
+
+    .clock-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .clock-time {
+      font-family: 'Prompt', sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .clock-date {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-tile {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 11px 12px;
+    }
+
+    .stat-k {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-v {
+      font-family: 'Prompt', sans-serif;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .state-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      border: 1px solid var(--ok-border);
+    }
+
+    .state-tag.is-warn {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border-color: var(--warn-border);
+    }
+
+    .state-tag.is-warn .dot { background: var(--warn-dot); }
+
+    /* Horizontal Live Board Rows */
+    .section {
+      padding: 14px 0 44px;
+      flex: 1;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .section-sub {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .boards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .board-row {
+      display: grid;
+      grid-template-columns: 116px minmax(200px, 1.2fr) minmax(280px, 1.3fr);
+      align-items: center;
+      gap: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow-card);
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+    }
+
+    .board-row:hover {
+      transform: translateY(-2px);
+    }
+
+    .board-row.is-online {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-editorial);
+    }
+
+    .board-svg-wrap {
+      width: 116px;
+      height: 76px;
+      border-radius: 8px;
+      background: #FBFBF9;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .board-dither-canvas {
+      display: block;
+      width: 106px;
+      height: 68px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .board-info {
+      min-width: 0;
+    }
+
+    .board-title-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 5px;
+    }
+
+    .board-name {
+      font-family: 'Prompt', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .board-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .board-pill.online { background: var(--ok-bg); color: var(--ok-ink); border: 1px solid var(--ok-border); }
+    .board-pill.playing { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid var(--warn-border); }
+    .board-pill.offline { background: var(--err-bg); color: var(--err-ink); border: 1px solid var(--err-border); }
+
+    .board-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .board-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .metric-pill {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+
+    .metric-k {
+      display: block;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .metric-v {
+      display: block;
+      font-family: 'Prompt', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .metric-v.is-on { color: var(--ok-ink); }
+
+    .empty-card {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 26px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 14.5px;
+    }
+
+    /* Footer */
+    .credit-footer {
+      margin-top: auto;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+    }
+
+    .credit-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .credit-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .credit-logo {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .credit-title {
+      font-family: 'Prompt', sans-serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .credit-sub {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .credit-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .credit-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .credit-link:hover {
+      border-color: var(--maroon);
+      background: var(--maroon-soft);
+      color: var(--maroon);
+    }
+
+    @media (max-width: 900px) {
+      .hero { padding: 30px 0 22px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 22px; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .board-row {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .board-metrics {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/landing" aria-label="ระบบประกาศเสียงอัตโนมัติ วิทยาลัยเทคนิคแพร่">
+        <div class="brand-frame">
+          <img class="brand-logo" src="/static/favicon.png?v=2" alt="ตราวิทยาลัยเทคนิคแพร่" width="34" height="34">
+        </div>
+        <div>
+          <div class="brand-name">วิทยาลัยเทคนิคแพร่</div>
+          <div class="brand-sub">ระบบประกาศเสียงตามสายอัตโนมัติ</div>
+        </div>
+      </a>
+      <a class="btn btn-dark" href="/login">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span>เข้าสู่ระบบ</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-left anim-in anim-d1">
+          <div>
+            <div class="hero-pill">
+              <span class="dot is-live" aria-hidden="true"></span>
+              <span>ระบบเสียงตามสายอัตโนมัติ</span>
+            </div>
+            <h1 class="hero-title">
+              ศูนย์ควบคุมระบบประกาศเสียง
+              <span>วิทยาลัยเทคนิคแพร่</span>
+            </h1>
+            <p class="hero-desc">
+              ควบคุมการประกาศเสียงตามตารางเวลา สั่งประกาศด่วน และตรวจสอบสถานะการทำงานของบอร์ดลำโพงแต่ละโซนได้แบบเรียลไทม์
+            </p>
+          </div>
+
+          <aside class="editorial-card" aria-label="ภาพรวมสถานะระบบสด">
+            <div class="card-head">
+              <h2 class="card-title">ภาพรวมสถานะระบบสด</h2>
+              <span class="sync-badge">
+                <span class="dot is-live" id="syncDot" aria-hidden="true"></span>
+                <span id="syncText">กำลังเชื่อมต่อ...</span>
+              </span>
+            </div>
+
+            <div class="clock-row">
+              <div class="clock-time tabular-nums" id="liveClock">--:--:--</div>
+              <div class="clock-date" id="liveDate">กำลังโหลดวันที่...</div>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-tile">
+                <div class="stat-k">สถานะประกาศ</div>
+                <div class="stat-v" style="margin-top:4px;">
+                  <span class="state-tag" id="broadcastStateBadge">
+                    <span class="dot" aria-hidden="true"></span>
+                    <span id="broadcastStateLabel">พร้อมทำงาน</span>
+                  </span>
+                </div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-k">บอร์ดออนไลน์</div>
+                <div class="stat-v tabular-nums" id="activeZonesCount">--</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-k">ตารางวันนี้</div>
+                <div class="stat-v tabular-nums" id="upcomingSchedulesCount">--</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <figure class="dither-card anim-in anim-d2" aria-label="ภาพแอนิเมชันสนามคลื่นเสียงวิทยาลัยเทคนิคแพร่">
+          <div class="dither-stage">
+            <canvas id="ptcDitherCanvas" width="540" height="330" aria-hidden="true"></canvas>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section anim-in anim-d3" id="live-boards" aria-labelledby="boardsHeading">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" id="boardsHeading">สถานะบอร์ดลำโพงที่เชื่อมต่อจริง</h2>
+          <span class="section-sub">อัปเดตสถานะอัตโนมัติทุก 10 วินาที</span>
+        </div>
+        <div class="boards-list" id="publicNodesGrid">
+          <div class="empty-card">กำลังโหลดสถานะบอร์ดลูก...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="credit-footer" aria-label="ข้อมูลผู้พัฒนาระบบ">
+    <div class="container credit-box">
+      <div class="credit-left">
+        <img class="credit-logo" src="/static/favicon.png?v=2" alt="ตราวิทยาลัยเทคนิคแพร่" width="40" height="40">
+        <div>
+          <div class="credit-title">ผู้พัฒนาระบบ: นายดัสกร ลาลิตร</div>
+          <div class="credit-sub">นักศึกษา ปวส.2 สาขาเทคโนโลยีคอมพิวเตอร์ · วิทยาลัยเทคนิคแพร่</div>
+        </div>
+      </div>
+      <div class="credit-links">
+        <a class="credit-link" href="https://www.facebook.com/datsakon.lalit" target="_blank" rel="noopener noreferrer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+          <span>เฟซบุ๊กผู้พัฒนา</span>
+        </a>
+        <a class="credit-link" href="https://github.com/Datsakonlalit" target="_blank" rel="noopener noreferrer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
+          <span>คลังโค้ดผู้พัฒนา</span>
+        </a>
+        <a class="credit-link" href="https://www.facebook.com/pr.technicphrae" target="_blank" rel="noopener noreferrer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+          <span>ประชาสัมพันธ์ วิทยาลัยเทคนิคแพร่</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var clockEl = document.getElementById('liveClock');
+      var dateEl = document.getElementById('liveDate');
+      var stateBadge = document.getElementById('broadcastStateBadge');
+      var stateLabel = document.getElementById('broadcastStateLabel');
+      var zonesEl = document.getElementById('activeZonesCount');
+      var schedulesEl = document.getElementById('upcomingSchedulesCount');
+      var syncDot = document.getElementById('syncDot');
+      var syncText = document.getElementById('syncText');
+      var nodesGrid = document.getElementById('publicNodesGrid');
+      var ditherSignalDot = document.getElementById('ditherSignalDot');
+      var ditherSignalText = document.getElementById('ditherSignalText');
+      var ditherWaveMode = document.getElementById('ditherWaveMode');
+      var liveBroadcastIntensity = 0.0;
+
+      var timeFmt = new Intl.DateTimeFormat('th-TH', {
+        timeZone: 'Asia/Bangkok',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
+      var dateFmt = new Intl.DateTimeFormat('th-TH', {
+        timeZone: 'Asia/Bangkok',
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+
+      function tickClock() {
+        var now = new Date();
+        clockEl.textContent = timeFmt.format(now) + ' น.';
+        dateEl.textContent = dateFmt.format(now);
+      }
+      tickClock();
+      window.setInterval(tickClock, 1000);
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderDitherBoard(canvas, isOnline, isActive, relayOn) {
+        if (!canvas || !canvas.getContext) return;
+        var W = 106, H = 68;
+        canvas.width = W;
+        canvas.height = H;
+        var ctx = canvas.getContext('2d', { alpha: false });
+        var img = ctx.createImageData(W, H);
+        var buf = img.data;
+        var bayer4 = [
+          0, 8, 2, 10,
+          12, 4, 14, 6,
+          3, 11, 1, 9,
+          15, 7, 13, 5
+        ];
+
+        var BG      = [251, 251, 249];
+        var INK     = [22, 22, 21];
+        var SLATE   = [96, 94, 90];
+        var MAROON  = [128, 0, 32];
+        var GOLD    = [234, 179, 8];
+        var EMERALD = [16, 185, 129];
+        var AMBER   = [217, 119, 6];
+        var RED     = [220, 38, 38];
+
+        var pcbCol = isOnline ? INK : SLATE;
+        var ledCol = !isOnline ? RED : (isActive ? AMBER : EMERALD);
+        var relCol = (isOnline && relayOn) ? EMERALD : SLATE;
+
+        for (var y = 0; y < H; y++) {
+          var by = (y & 3) << 2;
+          for (var x = 0; x < W; x++) {
+            var p = (y * W + x) << 2;
+            var th = (bayer4[by + (x & 3)] + 0.5) / 16.0;
+            var col = BG;
+
+            // Subtle dithered drop shadow under PCB
+            if (x >= 11 && x <= 97 && y >= 11 && y <= 61) {
+              if (0.18 > th) col = SLATE;
+            }
+
+            // Main Orange Pi PCB body (x: 8..94, y: 8..58)
+            var inPcb = (x >= 8 && x <= 94 && y >= 8 && y <= 58);
+            if (inPcb) {
+              var onBorder = (x === 8 || x === 94 || y === 8 || y === 58 || x === 9 || x === 93 || y === 9 || y === 57);
+              if (onBorder) {
+                col = INK;
+              } else {
+                // 3D halftone PCB gradient + subtle diagonal trace texture
+                var shade = (isOnline ? 0.68 : 0.34) + ((x + y) / (W + H)) * 0.22;
+                if (((x - y + 120) % 10 === 0) && x > 14 && x < 88) shade += 0.14;
+                col = (shade > th) ? pcbCol : BG;
+              }
+
+              // Corner mounting holes
+              if (
+                Math.hypot(x - 13, y - 13) < 2.2 || Math.hypot(x - 89, y - 13) < 2.2 ||
+                Math.hypot(x - 13, y - 53) < 2.2 || Math.hypot(x - 89, y - 53) < 2.2
+              ) {
+                col = BG;
+              }
+
+              // 40-Pin GPIO Header (x: 20..68, y: 12..19)
+              if (x >= 20 && x <= 68 && y >= 12 && y <= 19) {
+                col = INK;
+                if ((y === 14 || y === 17) && ((x - 22) % 4 === 0) && x <= 66) col = GOLD;
+              }
+
+              // Central H3 CPU SoC Package (x: 28..52, y: 25..47)
+              if (x >= 28 && x <= 52 && y >= 25 && y <= 47) {
+                if (x === 28 || x === 52 || y === 25 || y === 47) {
+                  col = BG;
+                } else if (x >= 32 && x <= 48 && y >= 29 && y <= 43) {
+                  // CPU die with dithered maroon/ink sheen
+                  var cSh = 0.55 + ((x - 32) / 16) * 0.35;
+                  col = (cSh > th) ? (isOnline ? MAROON : SLATE) : INK;
+                } else {
+                  col = INK;
+                }
+              }
+
+              // Relay Output Block (x: 62..80, y: 27..47)
+              if (x >= 62 && x <= 80 && y >= 27 && y <= 47) {
+                if (x === 62 || x === 80 || y === 27 || y === 47) col = BG;
+                else col = INK;
+                if (Math.hypot(x - 71, y - 37) <= 3.3) col = relCol;
+              }
+
+              // Power / Status LED (x=17, y=44)
+              if (Math.hypot(x - 17, y - 44) <= 3.6) {
+                col = (Math.hypot(x - 17, y - 44) > 2.6) ? BG : ledCol;
+              }
+            }
+
+            // Side Connectors (USB / HDMI / 3.5mm Audio)
+            if (x >= 91 && x <= 100 && ((y >= 15 && y <= 26) || (y >= 33 && y <= 48))) {
+              col = (x === 100 || y === 15 || y === 26 || y === 33 || y === 48) ? INK : ((0.25 > th) ? SLATE : BG);
+            }
+            if (x >= 3 && x <= 10 && y >= 24 && y <= 36) {
+              col = (x === 3 || y === 24 || y === 36) ? INK : ((0.25 > th) ? SLATE : BG);
+            }
+
+            buf[p] = col[0]; buf[p + 1] = col[1]; buf[p + 2] = col[2]; buf[p + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+
+      function renderState(raw) {
+        var st = String(raw || 'STANDBY').toUpperCase();
+        stateBadge.classList.remove('is-warn');
+        if (st.indexOf('PLAY') !== -1 || st.indexOf('BROADCAST') !== -1) {
+          stateLabel.textContent = 'กำลังออกอากาศ';
+          stateBadge.classList.add('is-warn');
+          liveBroadcastIntensity = 1.0;
+          if (ditherSignalDot) ditherSignalDot.style.background = '#F59E0B';
+          if (ditherSignalText) ditherSignalText.textContent = 'กำลังกระจายเสียง';
+          if (ditherWaveMode) ditherWaveMode.textContent = 'โหมดออกอากาศสด';
+        } else if (st.indexOf('PRE') !== -1 || st.indexOf('WARM') !== -1) {
+          stateLabel.textContent = 'กำลังอุ่นเครื่อง';
+          stateBadge.classList.add('is-warn');
+          liveBroadcastIntensity = 0.55;
+          if (ditherSignalDot) ditherSignalDot.style.background = '#F59E0B';
+          if (ditherSignalText) ditherSignalText.textContent = 'กำลังอุ่นเครื่องแอมป์';
+          if (ditherWaveMode) ditherWaveMode.textContent = 'โหมดอุ่นเครื่อง';
+        } else {
+          stateLabel.textContent = 'พร้อมทำงาน';
+          liveBroadcastIntensity = 0.0;
+          if (ditherSignalDot) ditherSignalDot.style.background = '#10B981';
+          if (ditherSignalText) ditherSignalText.textContent = 'สัญญาณปกติ';
+          if (ditherWaveMode) ditherWaveMode.textContent = 'โหมดสแตนด์บาย';
+        }
+      }
+
+      function fetchOverview() {
+        window.fetch('/api/public/overview', { cache: 'no-store' })
+          .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+          })
+          .then(function (data) {
+            renderState(data.system_state);
+            var online = Number(data.online_nodes) || 0;
+            var total = Number(data.total_nodes) || 0;
+            zonesEl.textContent = total > 0 ? (online + '/' + total + ' บอร์ด') : '0 บอร์ด';
+            schedulesEl.textContent = (Number(data.upcoming_count) || 0) + ' รายการ';
+
+            var nodes = Array.isArray(data.nodes) ? data.nodes : [];
+            if (nodes.length === 0) {
+              nodesGrid.innerHTML = '<div class="empty-card">ยังไม่มีบอร์ดลูกเชื่อมต่อในขณะนี้</div>';
+            } else {
+              nodesGrid.innerHTML = nodes.map(function (n) {
+                var isOn = Boolean(n.online);
+                var st = String(n.state || 'STANDBY').toUpperCase();
+                var isPlaying = isOn && (st === 'PLAYING' || st === 'BROADCASTING');
+                var isPrewarm = isOn && (st === 'PREWARM' || st === 'PRE_WARMING');
+                var isActive = isPlaying || isPrewarm;
+                var pillClass = !isOn ? 'offline' : (isActive ? 'playing' : 'online');
+                var act = !isOn ? 'ออฟไลน์' : (isPlaying ? 'กำลังออกอากาศ' : (isPrewarm ? 'กำลังอุ่นเครื่องแอมป์' : 'พร้อมใช้งาน'));
+                var desc = !isOn
+                  ? 'ขาดการเชื่อมต่อจากเครือข่ายชั่วคราว'
+                  : (isPlaying
+                    ? 'กำลังกระจายเสียงประกาศออกลำโพงในโซนนี้'
+                    : (isPrewarm
+                      ? 'กำลังจ่ายไฟอุ่นเครื่องขยายเสียงเตรียมพร้อมก่อนประกาศ'
+                      : 'เชื่อมต่อเครื่องแม่ปกติ รอรับคำสั่งประกาศเสียง'));
+                var relayOn = isOn && Boolean(n.relay_state);
+                var relayTxt = !isOn ? '—' : (relayOn ? 'เปิดใช้งาน' : 'ปิดอยู่');
+                var volTxt = (typeof n.volume === 'number' && !isNaN(n.volume)) ? (n.volume + '%') : '80%';
+                var tempTxt = !isOn ? '—' : ((typeof n.cpu_temp === 'number' && !isNaN(n.cpu_temp)) ? (n.cpu_temp.toFixed(1) + ' °C') : '—');
+                var enabledTxt = n.enabled === false ? 'ปิดรับชั่วคราว' : 'เปิดรับประกาศ';
+
+                var fwVer = n.fw_version ? String(n.fw_version).trim() : '';
+                var verBadge = fwVer
+                  ? ('<span class="board-pill ' + (n.update_available ? 'playing' : 'online') + '" style="font-size:11px;">' + (n.update_available ? ('รุ่นเก่า v' + escapeHtml(fwVer)) : ('v' + escapeHtml(fwVer))) + '</span>')
+                  : (n.update_available ? '<span class="board-pill playing" style="font-size:11px;">รุ่นเก่า</span>' : '');
+                var conflictBadge = n.id_conflict
+                  ? '<span class="board-pill offline" style="font-size:11px;background:#FEE2E2;color:#991B1B;border-color:#FCA5A5;">รหัสโซนชนกัน</span>'
+                  : (n.ip_conflict ? '<span class="board-pill offline" style="font-size:11px;background:#FEE2E2;color:#991B1B;border-color:#FCA5A5;">IP ซ้ำ</span>' : '');
+
+                return '<article class="board-row ' + (isOn ? 'is-online' : '') + '">' +
+                  '<div class="board-svg-wrap"><canvas class="board-dither-canvas" data-online="' + (isOn ? '1' : '0') + '" data-active="' + (isActive ? '1' : '0') + '" data-relay="' + (relayOn ? '1' : '0') + '" aria-hidden="true"></canvas></div>' +
+                  '<div class="board-info">' +
+                    '<div class="board-title-line">' +
+                      '<div class="board-name">' + escapeHtml(n.name || n.node_id) + '</div>' +
+                      '<span class="board-pill ' + pillClass + '">' + act + '</span>' +
+                      verBadge +
+                      conflictBadge +
+                    '</div>' +
+                    '<p class="board-desc">' + desc + '</p>' +
+                  '</div>' +
+                  '<div class="board-metrics">' +
+                    '<div class="metric-pill"><span class="metric-k">ไฟแอมป์</span><span class="metric-v ' + (relayOn ? 'is-on' : '') + '">' + relayTxt + '</span></div>' +
+                    '<div class="metric-pill"><span class="metric-k">ระดับเสียง</span><span class="metric-v tabular-nums">' + volTxt + '</span></div>' +
+                    '<div class="metric-pill"><span class="metric-k">อุณหภูมิบอร์ด</span><span class="metric-v tabular-nums">' + tempTxt + '</span></div>' +
+                    '<div class="metric-pill"><span class="metric-k">การรับประกาศ</span><span class="metric-v">' + enabledTxt + '</span></div>' +
+                  '</div>' +
+                '</article>';
+              }).join('');
+              var boardCanvases = nodesGrid.querySelectorAll('.board-dither-canvas');
+              for (var bc = 0; bc < boardCanvases.length; bc++) {
+                var el = boardCanvases[bc];
+                renderDitherBoard(el, el.getAttribute('data-online') === '1', el.getAttribute('data-active') === '1', el.getAttribute('data-relay') === '1');
+              }
+            }
+            syncDot.style.background = '#10B981';
+            syncText.textContent = 'อัปเดตสดแล้ว';
+          })
+          .catch(function () {
+            syncDot.style.background = '#F59E0B';
+            syncText.textContent = 'รอการเชื่อมต่อ';
+          });
+      }
+
+      fetchOverview();
+      window.setInterval(fetchOverview, 10000);
+
+      /* Ultra-Detail Ordered Bayer 8x8 Architectural Dithering — Phrae Technical College (540x330) */
+      (function initDitherVisual() {
+        var canvas = document.getElementById('ptcDitherCanvas');
+        if (!canvas || !canvas.getContext) return;
+        var ctx = canvas.getContext('2d', { alpha: false });
+        var W = 540;
+        var H = 330;
+        canvas.width = W;
+        canvas.height = H;
+        var imgData = ctx.createImageData(W, H);
+        var buf = imgData.data;
+
+        var bayer8 = [
+           0, 32,  8, 40,  2, 34, 10, 42,
+          48, 16, 56, 24, 50, 18, 58, 26,
+          12, 44,  4, 36, 14, 46,  6, 38,
+          60, 28, 52, 20, 62, 30, 54, 22,
+           3, 35, 11, 43,  1, 33,  9, 41,
+          51, 19, 59, 27, 49, 17, 57, 25,
+          15, 47,  7, 39, 13, 45,  5, 37,
+          63, 31, 55, 23, 61, 29, 53, 21
+        ];
+
+        var BG      = [250, 249, 246];
+        var INK     = [22, 22, 21];
+        var SLATE   = [68, 66, 62];
+        var MAROON  = [128, 0, 32];
+        var MAROON2 = [168, 24, 58];
+        var EMERALD = [16, 185, 129];
+        var AMBER   = [217, 119, 6];
+        var GOLD    = [245, 158, 11];
+        var NAVY    = [30, 58, 138];
+
+        // Precomputed static scene buffers:
+        // staticType: 0=sky/dynamic, 1=ink/shaded-wall, 2=maroon-roof, 3=light-window, 4=courtyard, 5=foliage, 6=zone-led, 7=warm-lit-window
+        var staticType = new Uint8Array(W * H);
+        var staticShade = new Float32Array(W * H); // 0..1 halftone density for 3D architectural shading
+
+        function setPx(x, y, type, shade) {
+          if (x < 0 || x >= W || y < 0 || y >= H) return;
+          var i = y * W + x;
+          staticType[i] = type;
+          staticShade[i] = shade;
+        }
+
+        function buildStaticScene() {
+          for (var y = 0; y < H; y++) {
+            for (var x = 0; x < W; x++) {
+              // 4-Layer Phrae Mountain Horizon (sky background shade stored in staticShade when type=0)
+              var m1 = 154 - Math.sin(x * 0.011 + 0.4) * 26 - Math.sin(x * 0.029) * 10;
+              var m2 = 178 - Math.sin(x * 0.016 + 1.9) * 20 - Math.cos(x * 0.041) * 7;
+              var m3 = 204 - Math.sin(x * 0.022 + 3.5) * 14 - Math.sin(x * 0.055) * 4;
+              var m4 = 228 - Math.sin(x * 0.028 + 5.0) * 9;
+
+              var bgSh = 0.0;
+              if (y > m4) bgSh = 0.25;
+              else if (y > m3) bgSh = 0.17;
+              else if (y > m2) bgSh = 0.10;
+              else if (y > m1) bgSh = 0.05;
+              else if (y < 36) bgSh = (36 - y) * 0.0016;
+
+              setPx(x, y, 0, bgSh);
+
+              // Clean Courtyard & Perspective Plaza (y: 292..303) + Sleek Waveform Strip (y >= 304)
+              if (y >= 292 && y < 304) {
+                var cxDist = Math.abs(x - 270);
+                var walkHalf = 26 + (y - 292) * 1.4;
+                if (y === 292 || y === 293) {
+                  setPx(x, y, 1, 1.0);
+                } else if (cxDist < walkHalf) {
+                  setPx(x, y, 3, 0.0);
+                  if (Math.abs(cxDist - walkHalf) < 1.5) setPx(x, y, 1, 0.65);
+                } else {
+                  setPx(x, y, 4, 0.18);
+                }
+              } else if (y >= 304) {
+                setPx(x, y, y === 304 ? 1 : 3, y === 304 ? 0.55 : 0.0);
+              }
+
+              // === 1. LEFT: TECHNICAL WORKSHOP (Clean 3-bay Sawtooth Roof, x: 22..159) ===
+              if (x >= 26 && x <= 156 && y >= 218 && y < 292) {
+                var wSh = 0.78 - ((x - 26) / 130) * 0.12;
+                if (y < 224 || x === 26 || x === 156) wSh = 1.0;
+                setPx(x, y, 1, wSh);
+                if ((x - 26) % 26 <= 1) setPx(x, y, 1, 1.0);
+                // Upper workshop windows (5 symmetrical bays)
+                if (y >= 229 && y <= 243 && ((x - 32) % 26 < 16) && x >= 32 && x <= 150) {
+                  var isLitL = (x >= 58 && x <= 74) || (x >= 110 && x <= 126);
+                  var gloss = ((x + y) % 10 === 0);
+                  setPx(x, y, gloss ? 1 : (isLitL ? 7 : 3), gloss ? 0.22 : 0.35);
+                }
+                // Lower wide workshop roll-up bays
+                if (y >= 256 && y <= 288 && ((x - 32) % 26 < 16) && x >= 32 && x <= 150) {
+                  var slat = (y % 4 === 0) ? 0.42 : 0.06;
+                  setPx(x, y, 4, slat);
+                }
+              }
+              // Exact 3-bay Sawtooth Maroon Roof (22..159 = 3 * 46px, zero stray edge line)
+              if (x >= 22 && x <= 159 && y >= 196 && y < 219) {
+                var bayX = (x - 22) % 46;
+                var sawTop = 197 + bayX * 0.46;
+                if (y >= sawTop) {
+                  var rSh = (y - sawTop < 3) ? 0.50 : ((y % 4 === 0) ? 0.96 : 0.80);
+                  setPx(x, y, 2, rSh);
+                }
+              }
+              // Zone 1 Receiver Mast on Left Workshop (x=44, y=180..202)
+              if (x >= 43 && x <= 44 && y >= 182 && y <= 202) setPx(x, y, 1, 1.0);
+              if (Math.hypot(x - 43.5, y - 180) <= 3.2) setPx(x, y, 6, 1.0);
+
+              // === 2. RIGHT: 4-STORY TECHNOLOGY BUILDING (Symmetrical 6 windows/floor, x: 382..514) ===
+              if (x >= 384 && x <= 512 && y >= 198 && y < 292) {
+                var rWallSh = 0.72 + ((x - 384) / 128) * 0.14;
+                if (y < 204 || x === 384 || x === 512) rWallSh = 1.0;
+                setPx(x, y, 1, rWallSh);
+                var flY = y - 205;
+                if (flY >= 0 && flY < 84) {
+                  var inFloor = flY % 21;
+                  if (inFloor === 17 || inFloor === 18) {
+                    setPx(x, y, 3, 0.0);
+                  } else if (inFloor >= 13 && inFloor < 17) {
+                    if (x % 4 === 0 && x >= 388 && x <= 508) setPx(x, y, 3, 0.0);
+                  } else if (inFloor >= 3 && inFloor <= 12) {
+                    // 6 perfectly symmetrical windows (x: 394..502, step 18, width 11)
+                    var rx = x - 394;
+                    if (rx >= 0 && rx < 107 && (rx % 18 < 11)) {
+                      var floorIdx = Math.floor(flY / 21);
+                      var winIdx = Math.floor(rx / 18);
+                      var isLitR = ((floorIdx + winIdx) % 4 === 1);
+                      var gl = ((x - y + 500) % 12 === 0);
+                      setPx(x, y, gl ? 1 : (isLitR ? 7 : 3), gl ? 0.20 : 0.35);
+                    }
+                  }
+                }
+              }
+              // Right Building Layered Hip Roof (x: 378..518, y: 176..199)
+              if (x >= 378 && x <= 518 && y >= 176 && y < 199) {
+                var rSlope = Math.abs(x - 448) * 0.30;
+                if (y >= 176 + rSlope) {
+                  var tileR = ((x + y * 2) % 6 === 0) ? 0.62 : 0.94;
+                  setPx(x, y, 2, tileR);
+                }
+              }
+              // Zone 2 Receiver Mast on Right Building (x=494, y=162..185)
+              if (x >= 493 && x <= 494 && y >= 164 && y <= 186) setPx(x, y, 1, 1.0);
+              if (Math.hypot(x - 493.5, y - 162) <= 3.2) setPx(x, y, 6, 1.0);
+
+              // === 3. CENTER: PHRAE TECHNICAL COLLEGE GRAND ADMIN HALL (x: 178..362) ===
+              if (x >= 178 && x <= 362 && y >= 216 && y < 292) {
+                var cSh = 0.78 + Math.abs(x - 270) * 0.0012;
+                if (y < 222 || x === 178 || x === 362) cSh = 1.0;
+                setPx(x, y, 1, cSh);
+                // Side wings: 3 symmetrical windows per side per floor (no overlap!)
+                var inLeftWing = (x >= 188 && x <= 230);
+                var inRightWing = (x >= 310 && x <= 352);
+                if (inLeftWing || inRightWing) {
+                  if ((y >= 228 && y <= 245) || (y >= 256 && y <= 274)) {
+                    var wx = inLeftWing ? (x - 188) % 15 : (x - 310) % 15;
+                    if (wx >= 0 && wx <= 9) {
+                      var frame = (wx === 5 || y === 236 || y === 265);
+                      var litC = (y <= 245 && inRightWing && x >= 325 && x <= 335) || (y >= 256 && inLeftWing && x >= 203 && x <= 213);
+                      setPx(x, y, frame ? 1 : (litC ? 7 : 3), frame ? 0.85 : 0.35);
+                    }
+                  }
+                }
+                // Grand Center Colonnade Portico (x: 240..300, y: 234..292)
+                if (x >= 240 && x <= 300 && y >= 234 && y < 292) {
+                  setPx(x, y, 3, 0.0);
+                  var colXs = [244, 258, 282, 296];
+                  for (var ci = 0; ci < colXs.length; ci++) {
+                    if (Math.abs(x - colXs[ci]) <= 2) setPx(x, y, 1, 0.95);
+                    if (Math.abs(x - colXs[ci]) <= 3 && (y <= 238 || y >= 288)) setPx(x, y, 1, 1.0);
+                  }
+                  if (x >= 263 && x <= 277 && y >= 258 && y < 289) {
+                    setPx(x, y, x === 270 ? 1 : 2, x === 270 ? 1.0 : 0.92);
+                  }
+                  if (y >= 289 && x >= 242 && x <= 298) setPx(x, y, 4, 0.45);
+                }
+              }
+              // Center Hall Main Double-Tiered Thai Roof
+              if (x >= 170 && x <= 370 && y >= 194 && y < 218) {
+                var mainSlope = Math.abs(x - 270) * 0.22;
+                if (y >= 194 + mainSlope) {
+                  setPx(x, y, 2, (y % 4 === 0) ? 0.62 : 0.95);
+                }
+              }
+              // Center Grand Thai Layered Gable
+              if (x >= 230 && x <= 310 && y >= 174 && y < 234) {
+                var gs = Math.abs(x - 270) * 0.78;
+                if (y >= 174 + gs && y < 214) setPx(x, y, 2, 0.95);
+                if (y >= 182 + gs && y < 208 && Math.abs(x - 270) < 28) {
+                  setPx(x, y, 3, 0.0);
+                  if (Math.hypot(x - 270, y - 199) <= 5.5) setPx(x, y, 2, 0.95);
+                }
+                if (y >= 208 && y <= 213 && x >= 234 && x <= 306) setPx(x, y, 1, 1.0);
+                if (y >= 220 && y <= 228 && x >= 242 && x <= 298) setPx(x, y, 2, 0.92);
+              }
+              if (Math.abs(x - 270) <= 1 && y >= 166 && y <= 176) setPx(x, y, 2, 1.0);
+
+              // === 4. CENTRAL BROADCAST LATTICE TOWER (x=270, y=68..176) ===
+              if (y >= 68 && y <= 176) {
+                var tw = 2.6 + (y - 68) * 0.145;
+                var adx = Math.abs(x - 270);
+                if (adx <= tw) {
+                  var isLeg = adx >= tw - 1.8;
+                  var isHoriz = (y % 14 === 0);
+                  var isDiag1 = ((x + y) % 13 === 0) && y > 76;
+                  var isDiag2 = ((x - y + 540) % 13 === 0) && y > 76;
+                  if (isLeg || isHoriz || isDiag1 || isDiag2) setPx(x, y, 1, 1.0);
+                }
+              }
+              if (Math.abs(x - 270) <= 0.8 && y >= 42 && y < 68) setPx(x, y, 1, 1.0);
+              if ((y === 52 && Math.abs(x - 270) <= 8) || (y === 60 && Math.abs(x - 270) <= 5)) setPx(x, y, 1, 1.0);
+
+              // 3-Tier PA Horn Speaker Array
+              var hornTiers = [[76, 17, 13], [96, 14, 11], [114, 11, 9]];
+              for (var hi = 0; hi < hornTiers.length; hi++) {
+                var hy = hornTiers[hi][0], hSpan = hornTiers[hi][1], hMouth = hornTiers[hi][2];
+                if (Math.abs(y - hy) <= hMouth * 0.65) {
+                  if (x >= 270 - 7 - hSpan && x <= 270 - 6) {
+                    var progL = (270 - 6 - x) / hSpan;
+                    if (Math.abs(y - hy) <= 1.5 + progL * (hMouth * 0.5)) setPx(x, y, 2, progL > 0.82 ? 0.55 : 0.95);
+                  }
+                  if (x >= 270 + 6 && x <= 270 + 7 + hSpan) {
+                    var progR = (x - (270 + 6)) / hSpan;
+                    if (Math.abs(y - hy) <= 1.5 + progR * (hMouth * 0.5)) setPx(x, y, 2, progR > 0.82 ? 0.55 : 0.95);
+                  }
+                }
+              }
+
+              // Standalone Tall Ceremonial Flagpole in Open Left Courtyard Gap (x=166, y=220..292 — zero window overlap!)
+              if (x === 166 && y >= 220 && y < 292) setPx(x, y, 1, 1.0);
+              if (Math.hypot(x - 166, y - 219) <= 1.8) setPx(x, y, 7, 1.0);
+
+              // === 5. LAYERED CAMPUS TREES ===
+              var trees = [
+                [12, 272, 13], [166, 279, 8], [372, 276, 10], [527, 272, 13]
+              ];
+              for (var ti = 0; ti < trees.length; ti++) {
+                var tx = trees[ti][0], ty = trees[ti][1], tr = trees[ti][2];
+                var td = Math.hypot(x - tx, y - ty);
+                if (td <= tr) {
+                  var fSh = 0.42 + ((x - tx + y - ty) / (tr * 2.4)) * 0.44;
+                  setPx(x, y, 5, Math.max(0.24, Math.min(0.95, fSh)));
+                }
+                if (Math.abs(x - tx) <= 1.3 && y > ty + tr * 0.5 && y < 292) setPx(x, y, 1, 1.0);
+              }
+            }
+          }
+        }
+        buildStaticScene();
+
+        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var lastFrame = 0;
+        var t = 0;
+
+        function renderFrame(ts) {
+          if (!document.hidden) {
+            if (!lastFrame || ts - lastFrame >= 42) {
+              lastFrame = ts;
+              var speed = 0.055 + liveBroadcastIntensity * 0.055;
+              t += reducedMotion ? 0 : speed;
+
+              var cx = 270;
+              var cy = 76;
+
+              // Precompute traveling signal packets along curved arcs from Tower (270,76) -> Zone 1 (43,180) & Zone 2 (493,162)
+              var pkt1 = (t * 0.38) % 1.0;
+              var pkt2 = (t * 0.38 + 0.5) % 1.0;
+              function quadPt(p0x, p0y, cpx, cpy, p1x, p1y, u) {
+                var inv = 1 - u;
+                return [inv * inv * p0x + 2 * inv * u * cpx + u * u * p1x, inv * inv * p0y + 2 * inv * u * cpy + u * u * p1y];
+              }
+              var pL1 = quadPt(270, 76, 150, 96, 43.5, 180, pkt1);
+              var pL2 = quadPt(270, 76, 150, 96, 43.5, 180, pkt2);
+              var pR1 = quadPt(270, 76, 390, 90, 493.5, 162, pkt1);
+              var pR2 = quadPt(270, 76, 390, 90, 493.5, 162, pkt2);
+
+              for (var y = 0; y < H; y++) {
+                var rowOff = y * W;
+                var by = (y & 7) << 3;
+                for (var x = 0; x < W; x++) {
+                  var idx = rowOff + x;
+                  var p = idx << 2;
+                  var st = staticType[idx];
+                  var sh = staticShade[idx];
+                  var thresh = (bayer8[by + (x & 7)] + 0.5) / 64.0;
+
+                  // Animated Thai Flag on standalone flagpole (x: 167..185, y: 221..234)
+                  if (x >= 167 && x <= 185 && y >= 220 && y <= 235) {
+                    var fWave = Math.sin((x - 167) * 0.35 - t * 3.0) * 1.2;
+                    var fy = y - (221 + fWave);
+                    if (fy >= 0 && fy < 12) {
+                      var fc = (fy < 2 || fy >= 10) ? MAROON : ((fy >= 4 && fy < 8) ? NAVY : BG);
+                      buf[p] = fc[0]; buf[p + 1] = fc[1]; buf[p + 2] = fc[2]; buf[p + 3] = 255;
+                      continue;
+                    }
+                  }
+
+                  // Clean Dual Animated EQ Waveform in Dedicated Bottom Strip (y: 306..328)
+                  if (y >= 306 && y <= 328) {
+                    var env = Math.exp(-Math.abs(x - cx) * 0.0040);
+                    var amp1 = (4.8 + liveBroadcastIntensity * 6.0) * env;
+                    var eq1 = Math.sin(x * 0.092 - t * 3.0) * Math.cos(x * 0.030 + t * 1.3) * amp1;
+                    var eq2 = Math.sin(x * 0.062 + t * 2.1 + 1.2) * (amp1 * 0.52);
+                    if (Math.abs((y - 317) - eq1) < 1.5) {
+                      var c1 = liveBroadcastIntensity > 0.3 ? AMBER : MAROON;
+                      buf[p] = c1[0]; buf[p + 1] = c1[1]; buf[p + 2] = c1[2]; buf[p + 3] = 255;
+                      continue;
+                    }
+                    if (Math.abs((y - 317) - eq2) < 1.0) {
+                      buf[p] = SLATE[0]; buf[p + 1] = SLATE[1]; buf[p + 2] = SLATE[2]; buf[p + 3] = 255;
+                      continue;
+                    }
+                  }
+
+                  if (st === 1) {
+                    var cWall = (sh > thresh) ? INK : BG;
+                    buf[p] = cWall[0]; buf[p + 1] = cWall[1]; buf[p + 2] = cWall[2]; buf[p + 3] = 255;
+                    continue;
+                  }
+                  if (st === 2) {
+                    var cRoof = (sh > thresh) ? MAROON : MAROON2;
+                    buf[p] = cRoof[0]; buf[p + 1] = cRoof[1]; buf[p + 2] = cRoof[2]; buf[p + 3] = 255;
+                    continue;
+                  }
+                  if (st === 3) {
+                    buf[p] = BG[0]; buf[p + 1] = BG[1]; buf[p + 2] = BG[2]; buf[p + 3] = 255;
+                    continue;
+                  }
+                  if (st === 4) {
+                    var cCrt = (sh > thresh) ? SLATE : BG;
+                    buf[p] = cCrt[0]; buf[p + 1] = cCrt[1]; buf[p + 2] = cCrt[2]; buf[p + 3] = 255;
+                    continue;
+                  }
+                  if (st === 5) {
+                    var cFol = (sh > thresh) ? INK : BG;
+                    buf[p] = cFol[0]; buf[p + 1] = cFol[1]; buf[p + 2] = cFol[2]; buf[p + 3] = 255;
+                    continue;
+                  }
+                  if (st === 6) {
+                    var nGlow = (Math.sin(t * 2.8 + x * 0.05) > -0.15) ? EMERALD : INK;
+                    buf[p] = nGlow[0]; buf[p + 1] = nGlow[1]; buf[p + 2] = nGlow[2]; buf[p + 3] = 255;
+                    continue;
+                  }
+                  if (st === 7) {
+                    var cLit = (sh > thresh) ? GOLD : BG;
+                    buf[p] = cLit[0]; buf[p + 1] = cLit[1]; buf[p + 2] = cLit[2]; buf[p + 3] = 255;
+                    continue;
+                  }
+
+                  // Traveling wireless signal packets (Tower -> Zone 1 & Zone 2)
+                  if (
+                    Math.hypot(x - pL1[0], y - pL1[1]) < 2.8 ||
+                    Math.hypot(x - pL2[0], y - pL2[1]) < 2.4 ||
+                    Math.hypot(x - pR1[0], y - pR1[1]) < 2.8 ||
+                    Math.hypot(x - pR2[0], y - pR2[1]) < 2.4
+                  ) {
+                    var pkCol = liveBroadcastIntensity > 0.3 ? AMBER : EMERALD;
+                    buf[p] = pkCol[0]; buf[p + 1] = pkCol[1]; buf[p + 2] = pkCol[2]; buf[p + 3] = 255;
+                    continue;
+                  }
+
+                  var dx = x - cx;
+                  var dy = y - cy;
+                  var dist = Math.sqrt(dx * dx + dy * dy);
+
+                  // Central Beacon Core
+                  if (dist < 5.5) {
+                    var coreC = liveBroadcastIntensity > 0.3 ? AMBER : EMERALD;
+                    buf[p] = coreC[0]; buf[p + 1] = coreC[1]; buf[p + 2] = coreC[2]; buf[p + 3] = 255;
+                    continue;
+                  }
+
+                  // Acoustic Wave Field (Multi-Harmonic Directional Radiance)
+                  var horizBias = 0.44 + 0.56 * Math.pow(Math.abs(dx) / (dist + 0.001), 1.3);
+                  var w1 = Math.sin(dist * 0.135 - t * 2.0);
+                  var w2 = Math.sin(dist * 0.068 - t * 1.0 + 1.1);
+                  var falloff = Math.exp(-dist * (0.0058 - liveBroadcastIntensity * 0.0016));
+                  var waveEnergy = ((w1 * 0.68 + w2 * 0.32) * 0.5 + 0.5) * horizBias * falloff;
+
+                  // Subtle drifting clouds in upper sky (y < 78)
+                  var cloud = 0;
+                  if (y < 78) {
+                    var cn = Math.sin((x + t * 2.5) * 0.028) * Math.cos(y * 0.095 + 0.4) + Math.sin((x - t * 1.2) * 0.055) * 0.35;
+                    if (cn > 0.55) cloud = (cn - 0.55) * 0.24;
+                  }
+
+                  var bgDepth = Math.max(sh, cloud);
+                  var total = Math.max(waveEnergy * 0.90, bgDepth);
+
+                  if (total > thresh) {
+                    var isMaroonCrest = (waveEnergy > bgDepth + 0.05) && (w1 > 0.46) && (dist > 18 && dist < 245);
+                    var pxCol = isMaroonCrest ? MAROON : (waveEnergy > bgDepth + 0.04 ? INK : SLATE);
+                    buf[p] = pxCol[0]; buf[p + 1] = pxCol[1]; buf[p + 2] = pxCol[2]; buf[p + 3] = 255;
+                  } else {
+                    buf[p] = BG[0]; buf[p + 1] = BG[1]; buf[p + 2] = BG[2]; buf[p + 3] = 255;
+                  }
+                }
+              }
+              ctx.putImageData(imgData, 0, 0);
+            }
+          }
+          if (!reducedMotion) {
+            window.requestAnimationFrame(renderFrame);
+          }
+        }
+        window.requestAnimationFrame(renderFrame);
+      })();
+    })();
+  </script>
+</body>
+</html>

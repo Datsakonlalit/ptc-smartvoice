@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+
+<html lang="th">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ระบบเสียงตามสายอัจฉริยะ PTC SmartVoice">
+
+  <title>PTC SmartVoice Auto-PA</title>
+
+  <meta name="application-name" content="PTC SmartVoice Auto-PA">
+
+  <!-- System Engine: Orange Pi Auto-PA -->
+
+  <link rel="icon" type="image/png" href="/static/favicon.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+<!--#include dashboard/css/01-theme-base.css -->
+<!--#include dashboard/css/02-hero.css -->
+<!--#include dashboard/css/03-calendar.css -->
+<!--#include dashboard/css/04-studio.css -->
+<!--#include dashboard/css/05-history-table.css -->
+<!--#include dashboard/css/06-holidays.css -->
+<!--#include dashboard/css/07-presets.css -->
+<!--#include dashboard/css/08-history.css -->
+<!--#include dashboard/css/09-settings.css -->
+<!--#include dashboard/css/10-responsive.css -->
+<!--#include dashboard/css/11-shared-panels.css -->
+<!--#include dashboard/css/12-calendar-enhanced.css -->
+<!--#include dashboard/css/13-layout-mobile.css -->
+<!--#include dashboard/css/14-lists-pagination.css -->
+<!--#include dashboard/css/15-overrides.css -->
+<!--#include dashboard/css/16-add-board.css -->
+</style>
+
+</head>
+
+<body class="theme-light">
+
+<div class="app-shell">
+
+<!--#include dashboard/html/01-topbar.html -->
+<!--#include dashboard/html/02-navigation.html -->
+<!--#include dashboard/html/10-screen-calendar.html -->
+<!--#include dashboard/html/11-screen-studio.html -->
+<!--#include dashboard/html/12-screen-presets.html -->
+<!--#include dashboard/html/13-screen-holidays.html -->
+<!--#include dashboard/html/14-screen-history.html -->
+<!--#include dashboard/html/15-screen-settings.html -->
+<!--#include dashboard/html/20-dialogs.html -->
+<!--#include dashboard/html/21-add-board.html -->
+<!-- ==========================================================================
+
+     FRONTEND CONTROLLER JAVASCRIPT (100% Vanilla JS, Zero External Libraries)
+
+     ========================================================================== -->
+
+<div id="thaiDatePickerPopover" class="thai-datepicker-popover" role="dialog" aria-label="ปฏิทินเลือกวันที่แบบไทย"></div>
+
+<script>
+<!--#include dashboard/js/01-date-picker.js -->
+<!--#include dashboard/js/02-common.js -->
+<!--#include dashboard/js/03-navigation.js -->
+<!--#include dashboard/js/04-live-status.js -->
+<!--#include dashboard/js/05-hardware-tests.js -->
+<!--#include dashboard/js/10-calendar.js -->
+<!--#include dashboard/js/11-studio.js -->
+<!--#include dashboard/js/12-history.js -->
+<!--#include dashboard/js/13-settings.js -->
+<!--#include dashboard/js/14-emergency-stop.js -->
+<!--#include dashboard/js/15-event-detail.js -->
+<!--#include dashboard/js/16-presets.js -->
+<!--#include dashboard/js/17-holidays.js -->
+<!--#include dashboard/js/18-startup.js -->
+<!--#include dashboard/js/19-factory-reset.js -->
+<!--#include dashboard/js/20-bootstrap.js -->
+<!--#include dashboard/js/21-profiles-health.js -->
+<!--#include dashboard/js/22-boards.js -->
+<!--#include dashboard/js/23-storage-dialogs.js -->
+<!--#include dashboard/js/24-add-board.js -->
+</script>
+
+</body>
+
+</html>

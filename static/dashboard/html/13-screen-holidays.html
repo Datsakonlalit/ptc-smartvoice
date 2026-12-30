@@ -1,0 +1,130 @@
+      <!-- ==================================================================
+           แท็บวันหยุด / ปิดเทอม (HOLIDAYS & TERM BREAKS FULL-PAGE WORKSPACE)
+           ================================================================== -->
+      <section id="screen-holidays" class="app-screen">
+        <div class="holidays-screen-container">
+
+          <!-- 3 KPI Summary Cards (UI/UX Pro Max — Clean Swiss Typography) -->
+          <div class="holiday-summary-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px;">
+            <div class="holiday-kpi-swiss">
+              <div style="font-size:12px; color:#64748B; font-weight:600;">วันหยุด / ปิดเทอมทั้งหมด</div>
+              <div class="tabular-nums" id="kpiTotalHolidays" style="font-size:24px; font-weight:800; color:#0F172A; line-height:1.25;">0</div>
+              <div style="font-size:11.5px; color:#64748B;">รายการในระบบทั้งหมด</div>
+            </div>
+
+            <div class="holiday-kpi-swiss is-active">
+              <div style="font-size:12px; color:#64748B; font-weight:600;">เปิดใช้งาน / มีผลพักเสียง</div>
+              <div class="tabular-nums" id="kpiActiveHolidays" style="font-size:24px; font-weight:800; color:#15803D; line-height:1.25;">0</div>
+              <div style="font-size:11.5px; color:#64748B;">งดประกาศอัตโนมัติตามกำหนด</div>
+            </div>
+
+            <div class="holiday-kpi-swiss is-term">
+              <div style="font-size:12px; color:#64748B; font-weight:600;">ช่วงปิดภาคเรียน</div>
+              <div class="tabular-nums" id="kpiTermBreaks" style="font-size:24px; font-weight:800; color:#1D4ED8; line-height:1.25;">0</div>
+              <div style="font-size:11.5px; color:#64748B;">รายการปิดภาคเรียนที่ตั้งไว้</div>
+            </div>
+          </div>
+
+          <!-- 2-Column Workspace Layout (Desktop: 380px Form Sticky Left + 1fr List Right) -->
+          <div class="holiday-workspace-layout">
+
+            <!-- Left Column: Sticky Form -->
+            <div class="holiday-form-card" style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:14px; padding:20px; box-shadow:0 1px 3px rgba(15,23,42,0.04); position:sticky; top:16px;">
+              <div class="holiday-form-card-header" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid #F1F5F9; cursor:pointer;" onclick="toggleScreenHolidayFormCollapse()">
+                <h3 style="font-size:15.5px; font-weight:800; color:#0F172A; margin:0;" id="screenHolidayFormTitle">เพิ่มวันหยุด / ช่วงปิดภาคเรียน</h3>
+                <button type="button" class="preset-u-btn holiday-form-toggle-btn" id="btnToggleHolidayForm" style="height:28px; padding:0 10px; font-size:11.5px; color:#8B0016;">
+                  <span id="textToggleHolidayForm">เปิดฟอร์ม</span>
+                </button>
+              </div>
+
+              <!-- Collapsible Body for Mobile Progressive Simplification -->
+              <div class="holiday-form-collapsible-body" id="screenHolidayFormBody">
+                <!-- Quick Fill Preset Chips -->
+                <div style="margin-bottom:14px;">
+                  <label class="form-label" style="font-size:12px; color:#475569; font-weight:600; margin-bottom:6px; display:block;">กรอกชื่อด่วน</label>
+                  <div class="holiday-quick-grid">
+                    <button type="button" class="preset-u-btn" onclick="quickFillScreenHoliday('ปิดภาคเรียนที่ 1', 'term_break')">ปิดภาคเรียนที่ 1</button>
+                    <button type="button" class="preset-u-btn" onclick="quickFillScreenHoliday('ปิดภาคเรียนที่ 2', 'term_break')">ปิดภาคเรียนที่ 2</button>
+                    <button type="button" class="preset-u-btn" onclick="quickFillScreenHoliday('วันหยุดราชการ', 'public')">วันหยุดราชการ</button>
+                  </div>
+                </div>
+
+                <!-- Form Fields -->
+                <form id="screenHolidayForm" onsubmit="event.preventDefault(); saveHolidayFromScreen();" style="display:flex; flex-direction:column; gap:12px;">
+                  <input type="hidden" id="screenHolidayEditId" value="">
+
+                  <div class="form-group">
+                    <label class="form-label" for="screenHolidayTitleInput" style="font-size:12px; font-weight:600;">ชื่อวันหยุด / ช่วงปิดเรียน</label>
+                    <input type="text" id="screenHolidayTitleInput" class="form-input" placeholder="เช่น วันขึ้นปีใหม่ หรือ ปิดภาคเรียนที่ 1" required style="height:38px;">
+                  </div>
+
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div class="form-group">
+                      <label class="form-label" for="screenHolidayStartDateInput" style="font-size:12px; font-weight:600;">วันที่เริ่มต้น</label>
+                      <input type="date" id="screenHolidayStartDateInput" class="form-input" required style="height:38px;">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="screenHolidayEndDateInput" style="font-size:12px; font-weight:600;">วันที่สิ้นสุด</label>
+                      <input type="date" id="screenHolidayEndDateInput" class="form-input" required style="height:38px;">
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="screenHolidayTypeSelect" style="font-size:12px; font-weight:600;">ประเภทวันหยุด</label>
+                    <select id="screenHolidayTypeSelect" class="form-input form-select" style="height:38px;">
+                      <option value="public">วันหยุดราชการ</option>
+                      <option value="term_break">ช่วงปิดภาคเรียน</option>
+                      <option value="special">วันหยุดกรณีพิเศษ / กิจกรรมโรงเรียน</option>
+                    </select>
+                  </div>
+
+                  <!-- Segmented Control for Recurring Option (Text-Only) -->
+                  <div class="form-group">
+                    <label class="form-label" style="font-size:12px; font-weight:600; margin-bottom:4px; display:block;">รอบการใช้งาน</label>
+                    <div class="screen-holiday-seg-control" role="group" aria-label="รอบการใช้งาน">
+                      <button type="button" class="screen-holiday-seg-btn active" id="btnScreenRecurAnnual" onclick="setScreenHolidayRecurring(1)">ใช้ทุกปี</button>
+                      <button type="button" class="screen-holiday-seg-btn" id="btnScreenRecurOnce" onclick="setScreenHolidayRecurring(0)">เฉพาะปีนี้</button>
+                    </div>
+                    <input type="hidden" id="screenHolidayRecurring" value="1">
+                    <input type="checkbox" id="screenHolidayRecurringCheckbox" style="display:none;" checked>
+                  </div>
+
+                  <div style="display:grid; grid-template-columns:1fr 100px; gap:8px; margin-top:6px;">
+                    <button type="submit" class="preset-u-btn primary" id="btnSaveScreenHoliday" style="height:38px; font-size:13px;">บันทึกรายการ</button>
+                    <button type="button" class="preset-u-btn" onclick="resetScreenHolidayForm()" style="height:38px; font-size:13px;">ล้างฟอร์ม</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Right Column: List & Filter -->
+            <div class="holiday-list-card" style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:14px; padding:20px; box-shadow:0 1px 3px rgba(15,23,42,0.04); display:flex; flex-direction:column; gap:14px; min-width:0;">
+              <div class="holiday-list-card-header" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                <!-- Filter Pills -->
+                <div class="holiday-filter-pills" style="display:flex; gap:6px;">
+                  <button type="button" class="holiday-filter-pill active" id="screenFilterPillAll" onclick="setScreenHolidayFilter('all')">
+                    ทั้งหมด <span class="badge-pill tabular-nums" id="screenPillCountAll" style="font-size:11px; padding:1px 6px;">0</span>
+                  </button>
+                  <button type="button" class="holiday-filter-pill" id="screenFilterPillActive" onclick="setScreenHolidayFilter('active')">
+                    เปิดใช้งาน <span class="badge-pill tabular-nums" id="screenPillCountActive" style="font-size:11px; padding:1px 6px;">0</span>
+                  </button>
+                  <button type="button" class="holiday-filter-pill" id="screenFilterPillInactive" onclick="setScreenHolidayFilter('inactive')">
+                    ปิดใช้งาน <span class="badge-pill tabular-nums" id="screenPillCountInactive" style="font-size:11px; padding:1px 6px;">0</span>
+                  </button>
+                </div>
+
+                <div style="position:relative; flex: 1 1 200px; min-width:0; max-width:100%;">
+                  <input type="text" id="screenHolidaySearchInput" class="form-input" placeholder="ค้นหาชื่อวันหยุด..." oninput="handleScreenHolidaySearch(this.value)" style="width:100%; box-sizing:border-box; height:36px; font-size:13px; padding:0 12px;">
+                </div>
+              </div>
+
+              <!-- Holidays List Container -->
+              <div id="screenHolidayListContainer" style="display:flex; flex-direction:column; gap:8px; min-height:200px;">
+                <!-- Injected via JavaScript -->
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+

@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "PTC SmartVoice — แผนผังสถาปัตยกรรมระบบฮาร์ดแวร์และซอฟต์แวร์",
+    "output": "docs/baseline.html",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "full_system",
+        "label": "ภาพรวมระบบทั้งหมด",
+        "focus": ["client_browser", "fastapi", "scheduler", "gpio_relay", "alsa_audio", "power_amp", "horn_speakers"],
+        "note": "เส้นทางการส่งสัญญาณเสียงและระบบควบคุมไฟจากหน้าเว็บสู่ลำโพงตามสายวิทยาลัย"
+      },
+      {
+        "id": "hardware_safety",
+        "label": "ระบบความปลอดภัยของฮาร์ดแวร์",
+        "focus": ["scheduler", "watchdog", "gpio_relay", "relay_hardware", "power_amp"],
+        "note": "ลูปความปลอดภัยควบคุมสถานะรีเลย์ PA6 และระบบ Watchdog ตัดไฟอัตโนมัติ"
+      }
+    ]
+  },
+  "components": [
+    { "id": "client_browser", "type": "frontend", "label": "เว็บไคลเอนต์", "sublabel": "เบราว์เซอร์ คอมพิวเตอร์/มือถือ", "pos": [40, 260], "size": [140, 60] },
+    { "id": "dual_net", "type": "external", "label": "เครือข่ายคู่", "sublabel": "10.0.10.12 / Wi-Fi", "pos": [220, 260], "size": [150, 60] },
+    { "id": "fastapi", "type": "backend", "label": "เซิร์ฟเวอร์ FastAPI", "sublabel": "Uvicorn พอร์ต 8000", "pos": [410, 260], "size": [140, 60] },
+    { "id": "sqlite", "type": "database", "label": "ฐานข้อมูล SQLite", "sublabel": "โหมด WAL (เวลาไทย UTC+7)", "pos": [410, 140], "size": [140, 60] },
+    { "id": "scheduler", "type": "backend", "label": "ตัวคุมตารางเวลา", "sublabel": "ลูปสแกนทุก 1 วินาที 24/7", "pos": [590, 260], "size": [140, 60] },
+    { "id": "rtc", "type": "cloud", "label": "นาฬิกา RTC DS3231", "sublabel": "I2C แบตเตอรี่สำรองเวลา", "pos": [590, 140], "size": [140, 60] },
+    { "id": "watchdog", "type": "security", "label": "ระบบ Watchdog", "sublabel": "ตัดไฟอัตโนมัติ > 10 นาที", "pos": [590, 380], "size": [140, 60] },
+    { "id": "tts_engine", "type": "cloud", "label": "ระบบสร้างเสียงพูด", "sublabel": "Edge / gTTS / Piper ONNX", "pos": [770, 200], "size": [140, 60] },
+    { "id": "gpio_relay", "type": "messagebus", "label": "ควบคุมรีเลย์ PA6", "sublabel": "สัญญาณ Active-High 3.3V", "pos": [770, 320], "size": [140, 60] },
+    { "id": "alsa_audio", "type": "messagebus", "label": "ไดรเวอร์เสียง ALSA", "sublabel": "aplay ตรวจพอร์ตอัตโนมัติ", "pos": [950, 200], "size": [140, 60] },
+    { "id": "relay_hardware", "type": "messagebus", "label": "โมดูลรีเลย์ 220V", "sublabel": "Optocoupled สวิตช์ไฟแอมป์", "pos": [950, 320], "size": [140, 60] },
+    { "id": "cm108_dac", "type": "external", "label": "ตัวแปลงเสียง DAC", "sublabel": "USB / กรองสัญญาณรบกวน", "pos": [1130, 200], "size": [140, 60] },
+    { "id": "power_amp", "type": "external", "label": "เพาเวอร์แอมป์ TOA", "sublabel": "เครื่องขยายเสียงกลาง", "pos": [1130, 320], "size": [140, 60] },
+    { "id": "horn_speakers", "type": "external", "label": "ลำโพงฮอร์นตามสาย", "sublabel": "ระบบเสียงตามสาย 100V", "pos": [1310, 260], "size": [140, 60] }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "บอร์ด Orange Pi PC Plus (Allwinner H3, แรม 1GB, eMMC 8GB, Armbian Linux)",
+      "wraps": ["fastapi", "sqlite", "scheduler", "rtc", "watchdog", "tts_engine", "gpio_relay", "alsa_audio", "relay_hardware"]
+    },
+    {
+      "kind": "security-group",
+      "label": "ระบบขยายเสียงและลำโพงกระจายเสียงภายนอก",
+      "wraps": ["cm108_dac", "power_amp", "horn_speakers"]
+    }
+  ],
+  "connections": [
+    { "id": "c_client_net", "from": "client_browser", "to": "dual_net", "label": "HTTP/WS :8000", "variant": "emphasis" },
+    { "id": "c_net_api", "from": "dual_net", "to": "fastapi", "label": "REST API และเว็บ" },
+    { "id": "c_api_db", "from": "fastapi", "to": "sqlite", "label": "อ่าน/บันทึก WAL" },
+    { "id": "c_api_sched", "from": "fastapi", "to": "scheduler", "label": "ควบคุมและดูสถานะ" },
+    { "id": "c_sched_db", "from": "scheduler", "to": "sqlite", "label": "สแกนคิว" },
+    { "id": "c_sched_rtc", "from": "scheduler", "to": "rtc", "label": "ซิงค์ RTC" },
+    { "id": "c_sched_tts", "from": "scheduler", "to": "tts_engine", "label": "แปลงเสียง WAV" },
+    { "id": "c_sched_gpio", "from": "scheduler", "to": "gpio_relay", "label": "เปิดรีเลย์ล่วงหน้า 60 วิ", "variant": "emphasis" },
+    { "id": "c_sched_dog", "from": "scheduler", "to": "watchdog", "label": "ซิงค์สถานะรีเลย์" },
+    { "id": "c_gpio_hw", "from": "gpio_relay", "to": "relay_hardware", "label": "ขา PA6 ขา 7 (3.3V)" },
+    { "id": "c_dog_gpio", "from": "watchdog", "to": "gpio_relay", "label": "ตัดไฟอัตโนมัติ > 600 วิ", "variant": "security" },
+    { "id": "c_tts_alsa", "from": "tts_engine", "to": "alsa_audio", "label": "ส่งสัญญาณเสียง PCM" },
+    { "id": "c_alsa_dac", "from": "alsa_audio", "to": "cm108_dac", "label": "เล่นผ่านการ์ดเสียง" },
+    { "id": "c_relay_amp", "from": "relay_hardware", "to": "power_amp", "label": "จ่ายไฟบ้าน 220VAC", "variant": "emphasis" },
+    { "id": "c_dac_amp", "from": "cm108_dac", "to": "power_amp", "label": "สายสัญญาณ Line Audio" },
+    { "id": "c_amp_speakers", "from": "power_amp", "to": "horn_speakers", "label": "กระจายเสียงตามสาย 100V", "variant": "emphasis" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "ฮาร์ดแวร์หลักและระบบปฏิบัติการ",
+      "items": [
+        "Orange Pi PC Plus: ซีพียู Allwinner H3 Quad Cortex-A7 @ 1.2GHz, แรม 1GB DDR3, หน่วยความจำ eMMC 8GB ความทนทานสูง",
+        "ระบบปฏิบัติการ Armbian Bookworm Linux พร้อม Systemd Service สตาร์ตอัตโนมัติและกู้คืนตัวเองตลอด 24 ชั่วโมง",
+        "ระบบ 2 เครือข่าย: eth0 สายแลนวิทยาลัย 10.0.10.12:8000 และ wlan0 ไวไฟแอดมิน พร้อมมอนิเตอร์สุขภาพระบบ /api/health"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "ระบบเสียงและอุปกรณ์เชื่อมต่อภายนอก",
+      "items": [
+        "ตัวแปลงเสียง USB DAC / ออนบอร์ด 3.5mm พร้อมระบบ ALSA Auto-Discovery และเล่นเสียงแบบ Background Non-blocking",
+        "นาฬิกา RTC DS3231 ผ่านบัส I2C ขา 3 และ 5 รักษาเวลาเอเชีย/กรุงเทพ UTC+7 แม่นยำแม้ยามไฟดับ",
+        "ระบบ Atomic WAV Caching บันทึกไฟล์แคชสมบูรณ์ 100% พร้อมเสียง Zero-PCM 5 วินาทีป้องกันเสียงตุกตักออกลำโพง"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "ระบบควบคุมไฟรีเลย์และความปลอดภัยขั้นสูง",
+      "items": [
+        "พิน GPIO PA6 (ขา 7) บูตด้วยสถานะปลอดภัย 0V (Pull-Down) ป้องกันเพาเวอร์แอมป์เปิดเองยามเปิดเครื่อง",
+        "ระบบ Safety Watchdog ตรวจสอบเวลาเปิดรีเลย์ต่อเนื่อง หากเกิน 10 นาที (600 วินาที) จะบังคับตัดไฟทันที",
+        "ปุ่มหยุดฉุกเฉิน (Emergency Stop) สั่งยุติโพรเซสเสียง ALSA ปลดไฟรีเลย์ PA6 เป็น LOW และคืนสู่โหมดพร้อมทำงานทันที"
+      ]
+    }
+  ]
+}

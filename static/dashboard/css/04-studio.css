@@ -1,0 +1,412 @@
+    /* ==========================================================================
+
+       TAB 2: สตูดิโอ (STUDIO & BROADCAST SYSTEM)
+
+       ========================================================================== */
+
+    /* ==========================================================================
+       TAB 1: CALENDAR REDESIGN (CLEAN TEXT-FIRST, ZERO-ICON SCHEDULE VIEW)
+       ========================================================================== */
+    /* ==========================================================================
+       COMPREHENSIVE RESPONSIVE SYSTEM (UI/UX PRO MAX: 1180px -> 768px -> 390px)
+       Designed to keep 3-4 items visible per viewport with zero awkward wrapping
+       ========================================================================== */
+    .preset-upload-toggle-btn {
+      display: none;
+    }
+
+    /* Laptop / Compact Desktop (<= 1180px): 2-row horizontal Preset card (3-4 visible!) */
+    @media (max-width: 1180px) {
+      #presetsGridContainer .preset-row-item {
+        display: grid !important;
+        grid-template-columns: 96px minmax(0, 1fr) 144px !important;
+        grid-template-rows: auto auto !important;
+        gap: 10px 12px !important;
+        padding: 12px 14px !important;
+      }
+      #presetsGridContainer .preset-col-id-type {
+        grid-column: 1;
+        grid-row: 1;
+        width: 96px !important;
+        min-width: 96px !important;
+      }
+      #presetsGridContainer .preset-col-info {
+        grid-column: 2;
+        grid-row: 1;
+      }
+      #presetsGridContainer .preset-col-status {
+        grid-column: 3;
+        grid-row: 1;
+        width: 144px !important;
+        min-width: 144px !important;
+      }
+      #presetsGridContainer .preset-col-actions {
+        grid-column: 1 / -1 !important;
+        grid-row: 2 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        display: grid !important;
+        grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        padding-top: 8px;
+        border-top: 1px solid #F1F5F9;
+      }
+      #presetsGridContainer .preset-col-actions .preset-u-btn {
+        height: 32px !important;
+        font-size: 12px !important;
+      }
+      #presetsGridContainer .preset-row-snippet {
+        -webkit-line-clamp: 1 !important;
+      }
+    }
+
+    /* Tablet & Mobile (<= 900px): Collapsible upload box + compact headers */
+    @media (max-width: 900px) {
+      .preset-upload-toggle-btn {
+        display: inline-flex !important;
+      }
+      .preset-upload-box .preset-upload-grid {
+        display: none;
+      }
+      .preset-upload-box.is-open .preset-upload-grid {
+        display: grid;
+      }
+      .preset-upload-box {
+        padding: 11px 14px !important;
+        gap: 10px !important;
+      }
+      .preset-upload-hint {
+        display: none;
+      }
+    }
+
+    /* Tablet & Mobile (<= 768px): All 6 Tabs Compact Swiss Layout (3-4 items visible!) */
+    @media (max-width: 768px) {
+      /* 1. Calendar: clean 2-row header + compact 3-col summary strip + visible list */
+      #screen-calendar .cal-header-bar {
+        padding: 10px 12px !important;
+        gap: 8px !important;
+      }
+      #screen-calendar .cal-header-row-1 {
+        width: 100%;
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+      }
+      #screen-calendar .cal-header-row-1 .cal-date-title {
+        grid-column: 1 / -1;
+        order: -1;
+        margin-left: 0 !important;
+        font-size: 14.5px !important;
+        white-space: normal !important;
+        line-height: 1.3;
+      }
+      #screen-calendar .cal-header-row-1 .cal-text-btn {
+        width: 100%;
+        height: 34px !important;
+        padding: 0 6px !important;
+        font-size: 12.5px !important;
+      }
+      #screen-calendar .cal-header-row-2 {
+        width: 100%;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 6px !important;
+      }
+      #screen-calendar .view-switcher-group {
+        width: 100%;
+        height: 34px !important;
+        justify-content: space-between;
+      }
+      #screen-calendar .view-btn {
+        flex: 1;
+        padding: 0 6px !important;
+        font-size: 11.5px !important;
+        height: 26px !important;
+      }
+      #screen-calendar .cal-header-row-2 .cal-text-btn.primary {
+        width: 100%;
+        height: 34px !important;
+        padding: 0 10px !important;
+        font-size: 12.5px !important;
+      }
+      #screen-calendar .cal-summary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        padding: 8px 10px !important;
+      }
+      #screen-calendar .cal-summary-card {
+        padding: 8px 9px !important;
+        gap: 2px !important;
+      }
+      #screen-calendar .cal-summary-label {
+        font-size: 10.5px !important;
+      }
+      #screen-calendar .cal-summary-value {
+        font-size: 14px !important;
+      }
+      #screen-calendar .cal-summary-sub {
+        display: none !important;
+      }
+      #screen-calendar .cal-list-view {
+        padding: 10px !important;
+        gap: 10px !important;
+      }
+      #screen-calendar .cal-list-row {
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+        padding: 10px 12px !important;
+      }
+      #screen-calendar .cal-list-time-col {
+        flex-direction: row;
+        align-items: baseline;
+        gap: 8px;
+      }
+      #screen-calendar .cal-list-time-main {
+        font-size: 15px !important;
+      }
+      #screen-calendar .cal-list-actions {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 5px !important;
+      }
+      #screen-calendar .cal-list-actions .cal-text-btn {
+        width: 100%;
+        height: 30px !important;
+        padding: 0 4px !important;
+        font-size: 11.5px !important;
+      }
+
+      /* 2. Studio: single-row horizontal swipeable quick presets + no wrapped mode tabs */
+      #screen-studio .studio-card {
+        padding: 12px 13px !important;
+        gap: 10px !important;
+      }
+      #screen-studio .studio-toolbar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+      }
+      #screen-studio #studioPresetChipsContainer {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        overflow: hidden !important;
+        gap: 6px !important;
+        width: 100% !important;
+      }
+      #screen-studio .studio-quick-scroll {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        gap: 6px !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      #screen-studio .studio-quick-scroll::-webkit-scrollbar {
+        display: none;
+      }
+      #screen-studio .studio-picker-wrap {
+        flex-shrink: 0 !important;
+      }
+      #screen-studio .studio-chip,
+      #screen-studio .studio-picker-trigger {
+        height: 32px !important;
+        font-size: 12px !important;
+        padding: 0 10px !important;
+        flex-shrink: 0 !important;
+      }
+      #screen-studio .studio-toolbar-right {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        width: 100% !important;
+      }
+      #screen-studio .studio-toolbar-right .preset-u-btn {
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 34px !important;
+      }
+      #screen-studio .studio-step2-action-btn {
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+      #screen-studio .studio-mode-tabs {
+        gap: 6px !important;
+        padding: 4px !important;
+      }
+      #screen-studio .studio-mode-tab {
+        font-size: 12px !important;
+        padding: 9px 6px !important;
+        min-height: 38px !important;
+        white-space: nowrap !important;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #screen-studio .chip-group#patternChipGroup {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+      }
+
+      /* 3. Presets: compact toolbar + swipeable filter pills + 3x2 uniform button grid (3-4 cards visible!) */
+      #screen-presets .preset-toolbar-card {
+        padding: 10px 12px !important;
+        gap: 8px !important;
+      }
+      #screen-presets .preset-toolbar-right {
+        width: 100%;
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto !important;
+        gap: 6px !important;
+      }
+      #screen-presets .preset-search-wrap {
+        width: 100% !important;
+      }
+      #screen-presets .preset-filter-bar {
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        gap: 6px !important;
+        padding: 6px 8px !important;
+        scrollbar-width: none;
+      }
+      #screen-presets .preset-filter-bar::-webkit-scrollbar {
+        display: none;
+      }
+      #screen-presets .preset-filter-pills {
+        flex-wrap: nowrap !important;
+        flex-shrink: 0;
+      }
+      #screen-presets .preset-view-toggle {
+        display: none !important;
+      }
+      #presetsGridContainer .preset-row-item {
+        grid-template-columns: minmax(0, 1fr) auto !important;
+        grid-template-rows: auto auto auto !important;
+        gap: 6px 8px !important;
+        padding: 10px 12px !important;
+      }
+      #presetsGridContainer .preset-col-id-type {
+        grid-column: 1;
+        grid-row: 1;
+        flex-direction: row !important;
+        align-items: center !important;
+        width: auto !important;
+        min-width: 0 !important;
+        gap: 6px !important;
+      }
+      #presetsGridContainer .preset-col-status {
+        grid-column: 2;
+        grid-row: 1;
+        flex-direction: row !important;
+        align-items: center !important;
+        width: auto !important;
+        min-width: 0 !important;
+        gap: 4px !important;
+      }
+      #presetsGridContainer .preset-col-status .preset-prop-badge {
+        display: none !important;
+      }
+      #presetsGridContainer .preset-col-status .preset-audio-badge {
+        width: auto !important;
+        padding: 2px 7px !important;
+        font-size: 10.5px !important;
+      }
+      #presetsGridContainer .preset-col-info {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        gap: 2px !important;
+      }
+      #presetsGridContainer .preset-row-title {
+        font-size: 13.5px !important;
+      }
+      #presetsGridContainer .preset-row-snippet {
+        font-size: 11.5px !important;
+        -webkit-line-clamp: 1 !important;
+      }
+      #presetsGridContainer .preset-col-actions {
+        grid-column: 1 / -1 !important;
+        grid-row: 3 !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 5px !important;
+        padding-top: 6px !important;
+      }
+      #presetsGridContainer .preset-col-actions .preset-u-btn {
+        height: 30px !important;
+        font-size: 11.5px !important;
+      }
+
+      /* 4. Holidays: compact 2-row card (4 full rows visible!) */
+      #screen-holidays .holiday-summary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+      }
+      #screen-holidays .holiday-kpi-swiss {
+        padding: 8px 10px !important;
+      }
+      #screen-holidays .holiday-swiss-row {
+        grid-template-columns: minmax(0, 1fr) auto !important;
+        grid-template-rows: auto auto !important;
+        gap: 8px 8px !important;
+        padding: 10px 12px !important;
+      }
+      #screen-holidays .holiday-col-info {
+        grid-column: 1;
+        grid-row: 1;
+      }
+      #screen-holidays .holiday-col-status {
+        grid-column: 2;
+        grid-row: 1;
+        width: auto !important;
+        min-width: 0 !important;
+        flex-direction: column !important;
+        gap: 3px !important;
+      }
+      #screen-holidays .holiday-status-pill {
+        height: 20px !important;
+        font-size: 10px !important;
+        padding: 0 6px !important;
+      }
+      #screen-holidays .holiday-col-actions {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        width: 100% !important;
+        min-width: 0 !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 5px !important;
+      }
+      #screen-holidays .holiday-col-actions .preset-u-btn {
+        height: 30px !important;
+        font-size: 11.5px !important;
+      }
+
+      /* 5. History: ultra-compact mobile cards (4-5 visible!) */
+      #screen-history .history-card {
+        padding: 10px 12px !important;
+        gap: 8px !important;
+      }
+      #screen-history .mobile-card-cell {
+        padding: 9px 10px !important;
+      }
+      #screen-history .mcard-details {
+        margin: 4px 0 6px !important;
+        font-size: 12.5px !important;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      /* 6. Settings: clean 1-col hardware test buttons on narrow mobile */
+      #screen-settings .hw-test-btn-group {
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+      }
+      #screen-settings .hw-test-btn-group .preset-u-btn {
+        height: 38px !important;
+      }
+    }
+

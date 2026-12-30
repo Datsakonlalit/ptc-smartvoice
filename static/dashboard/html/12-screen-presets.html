@@ -1,0 +1,96 @@
+      <!-- ==================================================================
+
+           แท็บที่ 3: คลังข้อความสำเร็จรูป (PRESET MESSAGE LIBRARY)
+
+           ================================================================== -->
+
+      <section id="screen-presets" class="app-screen">
+
+        <div class="presets-screen-container" style="display:flex; flex-direction:column; gap:14px;">
+
+          <!-- แถบเครื่องมือคลังข้อความ (UI/UX Pro Max — Text-Only Swiss Precision) -->
+
+          <div class="preset-toolbar-card">
+
+            <div class="preset-toolbar-left">
+
+              <span class="preset-toolbar-title">คลังข้อความและไฟล์เสียง</span>
+
+              <span class="preset-count-badge tabular-nums" id="presetCountBadge">0 รายการ</span>
+
+            </div>
+
+            <div class="preset-toolbar-right">
+
+              <div class="preset-search-wrap">
+
+                <input type="text" id="presetSearchInput" placeholder="ค้นหาชื่อหรือข้อความประกาศ..." oninput="handlePresetSearchInput()" class="preset-search-input">
+
+                <button type="button" id="btnClearPresetSearch" class="btn-clear-search" onclick="clearPresetSearch()" title="ล้างคำค้นหา" style="display:none;">ล้าง</button>
+
+              </div>
+
+              <button type="button" class="preset-u-btn primary" id="btnOpenAddPresetModal" onclick="openPresetModal()" style="height:36px; padding:0 16px;">เพิ่มข้อความใหม่</button>
+
+            </div>
+
+          </div>
+
+          <!-- การ์ดอัปโหลดไฟล์เสียงประกาศสำเร็จรูป (ย่อ/ขยายได้บนจอเล็กเพื่อเห็นรายการ 3-4 แถวทันที) -->
+          <div class="preset-upload-box" id="presetUploadBox">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div>
+                <span style="font-weight:700; font-size:14px; color:#0F172A;">อัปโหลดไฟล์เสียงประกาศ</span>
+                <span class="preset-upload-hint" style="font-size:12px; color:#64748B; margin-left:8px;">รองรับ .wav, .mp3, .ogg, .m4a</span>
+              </div>
+              <button type="button" class="preset-u-btn preset-upload-toggle-btn" id="btnTogglePresetUpload" onclick="(function(b){ const box = document.getElementById('presetUploadBox'); const open = box.classList.toggle('is-open'); b.innerText = open ? 'ซ่อนช่องอัปโหลด' : 'เปิดช่องอัปโหลด'; })(this)" style="height:30px; padding:0 12px; font-size:12px;">เปิดช่องอัปโหลด</button>
+            </div>
+            <div class="preset-upload-grid" id="presetUploadGridBody">
+              <div class="preset-upload-field">
+                <label class="preset-upload-label" for="presetAudioTitleInput">ชื่อไฟล์เสียงประกาศ</label>
+                <input type="text" id="presetAudioTitleInput" class="preset-upload-input" placeholder="เช่น เพลงเคารพธงชาติ หรือ เสียงแจ้งเตือน">
+              </div>
+              <div class="preset-upload-field">
+                <label class="preset-upload-label" for="presetAudioFileInput">เลือกไฟล์เสียงจากเครื่อง</label>
+                <input type="file" id="presetAudioFileInput" accept=".wav,.mp3,.ogg,.m4a" class="preset-upload-input">
+              </div>
+              <button type="button" class="preset-u-btn primary" id="btnUploadAudioPreset" onclick="uploadCustomAudioPreset()" style="height:38px; padding:0 18px;">อัปโหลดไฟล์เสียง</button>
+            </div>
+          </div>
+
+          <!-- Filter Pills & View Mode Bar -->
+          <div class="preset-filter-bar" id="presetFilterBar">
+            <div class="preset-filter-pills">
+              <button type="button" class="preset-filter-pill active" id="presetFilterPill_all" onclick="setPresetTypeFilter('all')">ทั้งหมด <span class="pill-cnt tabular-nums" id="presetPillCnt_all">0</span></button>
+              <button type="button" class="preset-filter-pill" id="presetFilterPill_tts" onclick="setPresetTypeFilter('tts')">ข้อความ TTS <span class="pill-cnt tabular-nums" id="presetPillCnt_tts">0</span></button>
+              <button type="button" class="preset-filter-pill" id="presetFilterPill_audio" onclick="setPresetTypeFilter('audio')">ไฟล์เสียง <span class="pill-cnt tabular-nums" id="presetPillCnt_audio">0</span></button>
+              <button type="button" class="preset-filter-pill" id="presetFilterPill_enabled" onclick="setPresetTypeFilter('enabled')">เปิดใช้งาน <span class="pill-cnt tabular-nums" id="presetPillCnt_enabled">0</span></button>
+              <button type="button" class="preset-filter-pill" id="presetFilterPill_disabled" onclick="setPresetTypeFilter('disabled')">ปิดใช้งาน <span class="pill-cnt tabular-nums" id="presetPillCnt_disabled">0</span></button>
+            </div>
+            <div class="preset-view-toggle" role="group" aria-label="รูปแบบการแสดงผล">
+              <button type="button" class="preset-view-btn active" id="btnPresetViewGrid" onclick="setPresetViewMode('grid')" title="มุมมองการ์ด">การ์ด</button>
+              <button type="button" class="preset-view-btn" id="btnPresetViewList" onclick="setPresetViewMode('list')" title="มุมมองรายการกะทัดรัด">รายการ</button>
+            </div>
+          </div>
+
+          <!-- ข้อความที่เสียงหรือความเร็วไม่ตรงกับค่าเริ่มต้น -->
+          <div id="presetVoiceNotice" role="status" style="display:none; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:10px 14px; background:#FFFBEB; border:1px solid #FDE68A; border-radius:10px; color:#92400E; font-size:13px;">
+            <span id="presetVoiceNoticeText"></span>
+            <button type="button" class="preset-u-btn primary" id="btnApplyDefaultVoice" onclick="applyDefaultVoiceToPresets()" style="height:32px; padding:0 14px;">ใช้ค่าเริ่มต้นกับทุกข้อความ</button>
+          </div>
+
+          <!-- Presets Grid Container -->
+
+          <div class="presets-grid" id="presetsGridContainer">
+
+            <!-- Injected via JavaScript: renderPresetsList() -->
+
+          </div>
+
+          <div class="hv-pagination-bar" id="presetPaginationBar" style="display:none;"></div>
+
+        </div>
+
+      </section>
+
+      

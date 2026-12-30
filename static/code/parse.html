@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'">
+<title>parser</title>
+</head>
+<body>
+<script>
+// Lives in a sandboxed frame without access to the page. The code is wrapped in a function that is never called,
+// so the browser only reads it and reports the first mistake with its line number.
+addEventListener('message', (event) => {
+  let answer = { id: event.data.id, line: 0, message: '' };
+  const onError = (error) => { answer = { id: event.data.id, line: Math.max(1, error.lineno - 1), message: error.message }; error.preventDefault(); };
+  addEventListener('error', onError);
+  const script = document.createElement('script');
+  script.textContent = '(function () {\n' + event.data.text + '\n});';
+  document.body.append(script);
+  script.remove();
+  removeEventListener('error', onError);
+  parent.postMessage(answer, '*');
+});
+</script>
+</body>
+</html>

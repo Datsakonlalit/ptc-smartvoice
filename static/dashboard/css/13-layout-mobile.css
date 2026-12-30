@@ -1,0 +1,587 @@
+    /* ==========================================================================
+       TASK 50: CONTAINER WIDTH ALIGNMENT & PROGRESSIVE MOBILE SIMPLIFICATION
+       ========================================================================== */
+    
+    /* 1. Holidays Screen Container Alignment (Edge-to-Edge with Hero Section Card) */
+    .holidays-screen-container {
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-sizing: border-box;
+    }
+
+    /* Desktop >= 1100px: 380px Form Sticky Left + 1fr List Right */
+    .holiday-workspace-layout {
+      display: grid !important;
+      grid-template-columns: 380px minmax(0, 1fr) !important;
+      gap: 20px !important;
+      align-items: start !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    @media (max-width: 1099px) {
+      .holiday-workspace-layout {
+        grid-template-columns: 1fr !important;
+      }
+      .holiday-form-card {
+        position: static !important;
+      }
+    }
+
+    /* Holiday List Card Sticky Header & Internal Scroll */
+    #screen-holidays {
+      overflow-y: visible !important;
+    }
+    .holiday-list-card-header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #FFFFFF;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    #screenHolidayListContainer {
+      max-height: calc(100vh - 460px);
+      min-height: 220px;
+      overflow-y: auto;
+      padding-right: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: #CBD5E1 #F1F5F9;
+    }
+    #screenHolidayListContainer::-webkit-scrollbar {
+      width: 6px;
+    }
+    #screenHolidayListContainer::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 4px;
+    }
+    #screenHolidayListContainer::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    #screenHolidayListContainer::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Segmented Control styling for Holiday Recurring in Screen Form */
+    .screen-holiday-seg-control {
+      display: flex;
+      background: #E2E8F0;
+      border-radius: 8px;
+      padding: 3px;
+      height: 38px;
+      box-sizing: border-box;
+      gap: 3px;
+    }
+    .screen-holiday-seg-btn {
+      flex: 1 1 0;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748B;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      padding: 0 10px;
+      user-select: none;
+    }
+    .screen-holiday-seg-btn.active {
+      background: #FFFFFF;
+      color: #8B0016;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .holiday-form-toggle-btn {
+      display: none;
+    }
+    .holiday-form-collapsible-body {
+      display: block;
+    }
+
+    /* 2. Responsive UI Polish on Tablet & Mobile (<= 1024px) */
+    @media (max-width: 1024px) {
+      /* Prevent any screen from horizontal overflow */
+      body, .app-shell, .main-workspace, .app-screen, .calendar-container, .studio-container, .presets-screen-container, .history-card, .settings-container, .holidays-screen-container {
+        max-width: 100vw !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box !important;
+      }
+
+      /* 1. Calendar Date Navigation Row in single clean line */
+      .today-system-indicator,
+      #todaySystemIndicator {
+        display: none !important;
+      }
+      .cal-header-bar {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      .cal-header-row-1 {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+        gap: 6px !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+      }
+      .cal-header-row-1 #btnCalToday {
+        order: 1 !important;
+        flex-shrink: 0 !important;
+        height: 32px !important;
+        padding: 0 10px !important;
+        font-size: 11.5px !important;
+      }
+      .cal-header-row-1 .cal-nav-btn:first-of-type {
+        order: 2 !important;
+        flex-shrink: 0 !important;
+        width: 32px !important;
+        height: 32px !important;
+        min-height: 32px !important;
+        padding: 0 !important;
+      }
+      .cal-header-row-1 .cal-date-title {
+        order: 3 !important;
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        text-align: center !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 4px !important;
+      }
+      .cal-header-row-1 .cal-date-title svg {
+        display: none !important;
+      }
+      .cal-header-row-1 .cal-nav-btn:last-of-type {
+        order: 4 !important;
+        flex-shrink: 0 !important;
+        width: 32px !important;
+        height: 32px !important;
+        min-height: 32px !important;
+        padding: 0 !important;
+      }
+
+      /* View switcher in row 2 spans clean full width */
+      .cal-header-row-2 {
+        display: flex !important;
+        align-items: center !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      .cal-header-row-2 .view-switcher-group {
+        width: 100% !important;
+        display: flex !important;
+      }
+      .cal-header-row-2 .view-switcher-group .view-btn {
+        flex: 1 1 0 !important;
+        text-align: center !important;
+      }
+
+      /* 2. Holidays 3 KPI Cards: Hidden on Mobile per User Request (Redundant info squashed flat) */
+      .holiday-summary-grid {
+        display: none !important;
+      }
+      .holiday-kpi-card {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        padding: 6px 4px !important;
+        gap: 2px !important;
+        min-width: 0 !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        border-radius: 6px !important;
+        position: relative !important;
+      }
+      .holiday-kpi-card .status-inset-pill {
+        display: none !important;
+      }
+      .holiday-kpi-card > div:first-of-type {
+        display: none !important;
+      }
+      .holiday-kpi-card > div:last-child {
+        min-width: 0 !important;
+        width: 100% !important;
+        overflow: hidden !important;
+      }
+      .holiday-kpi-card div > div:first-child {
+        font-size: 10.5px !important;
+        color: #64748B !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        font-weight: 600 !important;
+      }
+      .holiday-kpi-card .tabular-nums {
+        font-size: 13.5px !important;
+        font-weight: 700 !important;
+        margin-top: 1px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+
+      /* 3. Studio Action buttons in single row side-by-side */
+      .studio-toolbar {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      .studio-toolbar-left {
+        width: 100% !important;
+        overflow-x: auto !important;
+        flex-wrap: nowrap !important;
+        scrollbar-width: none !important;
+      }
+      .studio-toolbar-left::-webkit-scrollbar {
+        display: none !important;
+      }
+      .studio-toolbar-right {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+        align-items: center !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      .studio-toolbar-right > button:first-child {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        white-space: nowrap !important;
+        justify-content: center !important;
+      }
+      .studio-toolbar-right > button:last-child {
+        flex: 0 0 auto !important;
+        min-width: 0 !important;
+        white-space: nowrap !important;
+        justify-content: center !important;
+      }
+    }
+
+    /* Preset cards action row: always in single row side-by-side */
+    .preset-card-actions {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      gap: 8px !important;
+      align-items: center !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    .preset-card-actions > button:first-child {
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      white-space: nowrap !important;
+      justify-content: center !important;
+    }
+    .preset-card-actions > button:last-child {
+      flex: 0 0 36px !important;
+      width: 36px !important;
+      flex-shrink: 0 !important;
+      justify-content: center !important;
+    }
+
+    /* Holiday item card actions: always in single row side-by-side */
+    .holiday-card-actions {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      gap: 6px !important;
+      flex-shrink: 0 !important;
+    }
+    .holiday-card-actions .holiday-switch {
+      flex-shrink: 0 !important;
+    }
+    .holiday-card-actions button {
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    /* 3. Progressive Simplification on Mobile (<= 768px) */
+    @media (max-width: 768px) {
+      /* Preset Modal Responsive Single-Column Grid */
+      .preset-modal-grid-3 {
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+      }
+
+      /* Settings Screen Mobile Responsiveness (Full Width Cards & No Text Overflow) */
+      .settings-container {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        width: 100% !important;
+        gap: 14px !important;
+      }
+      .settings-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      .hw-sensor-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 8px !important;
+      }
+      .hw-test-btn-group {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        gap: 8px !important;
+      }
+      .hw-test-btn-group .btn {
+        width: 100% !important;
+        min-width: 0 !important;
+        flex: none !important;
+        font-size: 13px !important;
+        padding: 9px 12px !important;
+        white-space: nowrap !important;
+        justify-content: center !important;
+        box-sizing: border-box !important;
+      }
+      .factory-reset-row {
+        flex-direction: column !important;
+        align-items: stretch !important;
+      }
+      .factory-reset-meta {
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+      .factory-reset-actions {
+        width: 100% !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+      }
+      .factory-reset-actions .btn {
+        width: 100% !important;
+        justify-content: center !important;
+      }
+      .status-indicator-row {
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        padding: 8px 0 !important;
+        width: 100% !important;
+      }
+      .status-indicator-row .badge-pill {
+        width: auto !important;
+        flex-shrink: 0 !important;
+      }
+      #presetModalOverlay .modal-card {
+        width: calc(100vw - 24px) !important;
+        max-width: calc(100vw - 24px) !important;
+        max-height: 90vh !important;
+        max-height: 90dvh !important;
+        overflow-y: auto !important;
+      }
+
+      /* Hide Redundant Mobile Elements per User Request */
+      .top-mobile-row-2 {
+        display: none !important;
+      }
+      .current-time-marker,
+      .current-time-tag,
+      #currentTimelineMarker {
+        display: none !important;
+      }
+      .pre-save-box,
+      #preSaveSummaryBox {
+        display: none !important;
+      }
+      .calendar-quick-filter-bar:empty,
+      .next-broadcast-capsule,
+      #upcomingBroadcastAlert {
+        display: none !important;
+      }
+
+      /* Keep Calendar List View & Controls visible on Mobile/Tablet (UI/UX Pro Max) */
+      .calendar-resizer-handle,
+      #btnShowSidePanel {
+        display: none !important;
+      }
+      .calendar-container {
+        min-height: auto !important;
+      }
+      .calendar-layout-wrapper.mode-list {
+        display: block !important;
+      }
+      .calendar-layout-wrapper:not(.mode-list) {
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      .calendar-detail-pane {
+        width: 100% !important;
+        max-width: 100% !important;
+        border-left: none !important;
+        padding: 10px !important;
+      }
+
+      /* Hide Hero Section Card and its wrap across all screens */
+      .hero-container-wrap,
+      .hero-section-card {
+        display: none !important;
+      }
+
+      /* Hide Toggle Hide Empty button in Calendar */
+      #btnToggleHideEmpty,
+      .btn-hide-empty {
+        display: none !important;
+      }
+
+      /* Hide Holiday Shortcut button in Toolbar */
+      #btnManageHolidays,
+      .btn-holiday-institutional {
+        display: none !important;
+      }
+
+      /* Hide Side Panel Hide button and Daily Detail Legend */
+      #btnHideSidePanel {
+        display: none !important;
+      }
+      .daily-detail-legend,
+      #dailyDetailLegend {
+        display: none !important;
+      }
+
+      /* Quick Filter Bar: Scrollable horizontal chips in single row */
+      .calendar-quick-filter-bar {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        gap: 6px !important;
+        padding: 6px 8px !important;
+        scrollbar-width: none !important;
+      }
+      .calendar-quick-filter-bar::-webkit-scrollbar {
+        display: none !important;
+      }
+      .filter-search-box {
+        flex-shrink: 0 !important;
+        min-width: 120px !important;
+        max-width: 150px !important;
+      }
+      .filter-status-group {
+        display: inline-flex !important;
+        flex-wrap: nowrap !important;
+        gap: 4px !important;
+        flex-shrink: 0 !important;
+      }
+      .filter-status-group .filter-pill {
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+      }
+
+      /* Holidays Screen Filter Bar on Mobile */
+      .holiday-list-card > div:first-child {
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        gap: 8px !important;
+        scrollbar-width: none !important;
+      }
+      .holiday-list-card > div:first-child::-webkit-scrollbar {
+        display: none !important;
+      }
+      .holiday-filter-pills {
+        flex-wrap: nowrap !important;
+        flex-shrink: 0 !important;
+      }
+      .holiday-filter-pill {
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+      }
+
+      /* Collapsible Form for Screen Holidays on Mobile (Closed by default) */
+      .holiday-form-card {
+        padding: 10px 14px !important;
+      }
+      .holiday-form-card.body-expanded {
+        padding: 14px 16px !important;
+      }
+      .holiday-form-card:not(:has(.holiday-form-collapsible-body.expanded)):not(.body-expanded) {
+        padding: 10px 14px !important;
+      }
+      .holiday-form-card:not(:has(.holiday-form-collapsible-body.expanded)):not(.body-expanded) .holiday-form-card-header {
+        margin-bottom: 0 !important;
+        padding-bottom: 0 !important;
+        border-bottom: none !important;
+      }
+      .holiday-form-card.body-expanded .holiday-form-card-header {
+        margin-bottom: 12px !important;
+        padding-bottom: 12px !important;
+        border-bottom: 1px solid #F1F5F9 !important;
+      }
+      .holiday-form-toggle-btn {
+        display: inline-flex !important;
+      }
+      .holiday-form-collapsible-body {
+        display: none;
+      }
+      .holiday-form-collapsible-body.expanded {
+        display: block !important;
+        margin-top: 14px !important;
+      }
+
+      /* Ensure adequate padding-bottom on mobile screens without double-stacking or cutting off views */
+      .main-workspace {
+        padding-bottom: 0 !important;
+      }
+      .app-screen,
+      .tab-panel,
+      .holidays-screen-container,
+      #screen-holidays {
+        padding-bottom: 68px !important;
+      }
+
+      /* Mobile full continuous scroll (no artificial 60vh cutoffs blocking cards) */
+      #screen-holidays {
+        overflow-y: auto !important;
+      }
+      #screenHolidayListContainer {
+        max-height: none !important;
+        overflow-y: visible !important;
+      }
+      .presets-grid {
+        max-height: none !important;
+        overflow-y: visible !important;
+      }
+      .preset-toolbar-card {
+        position: static !important;
+      }
+      .holiday-list-card {
+        padding-bottom: 12px !important;
+      }
+    }
+

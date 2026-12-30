@@ -1,0 +1,180 @@
+    /* ==========================================================================
+
+       TAB 3: ประวัติการประกาศ (ANNOUNCEMENT HISTORY)
+
+       ========================================================================== */
+
+    .history-card {
+
+      background: var(--bg-surface);
+
+      border: 1px solid var(--border-strong);
+
+      border-radius: 8px;
+
+      display: flex;
+
+      flex-direction: column;
+
+      height: auto;
+
+      min-height: 0;
+
+      overflow: visible;
+
+      box-shadow: var(--shadow-sm);
+
+    }
+
+    .history-notice-bar {
+
+      background: rgba(2, 132, 199, 0.08);
+
+      border-bottom: 1px solid var(--border-subtle);
+
+      padding: 12px 18px;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      gap: 12px;
+
+    }
+
+    .history-table-wrap {
+
+      flex: none;
+
+      overflow-x: auto;
+
+      overflow-y: visible;
+
+    }
+
+    .data-table {
+
+      width: 100%;
+
+      border-collapse: collapse;
+
+      font-size: 13px;
+
+      text-align: left;
+
+    }
+
+    .data-table th {
+
+      background: var(--bg-card);
+
+      color: var(--text-muted);
+
+      padding: 10px 14px;
+
+      border-bottom: 1px solid var(--border-strong);
+
+      position: sticky;
+
+      top: 0;
+
+      z-index: 5;
+
+      font-weight: 600;
+
+    }
+
+    .data-table td {
+
+      padding: 10px 14px;
+
+      border-bottom: 1px solid var(--border-subtle);
+
+      color: var(--text-secondary);
+
+    }
+
+    .data-table tr:hover { background: var(--bg-card-hover); }
+
+    .history-row {
+
+      cursor: pointer;
+
+      transition: background-color 0.15s ease;
+
+      user-select: none;
+
+    }
+
+    .history-row:hover {
+
+      background-color: #FEF9FA;
+
+    }
+
+    .history-row.row-selected,
+
+    .history-row.row-selected > td,
+
+    .history-row.row-selected .mobile-card-cell {
+
+      background-color: #FDF2F4 !important;
+
+    }
+
+    .history-row.row-selected:hover,
+
+    .history-row.row-selected:hover > td {
+
+      background-color: #FCE7EB !important;
+
+    }
+
+    .badge-pill {
+
+      font-size: 12px;
+
+      font-weight: 600;
+
+      padding: 3px 10px;
+
+      border-radius: 9999px;
+
+      display: inline-flex;
+
+      align-items: center;
+
+      gap: 6px;
+
+      line-height: 1.4;
+
+      white-space: nowrap;
+
+      flex-shrink: 0;
+
+    }
+
+    .badge-pill::before {
+
+      content: "";
+
+      width: 6px;
+
+      height: 6px;
+
+      border-radius: 50%;
+
+      background: currentColor;
+
+      display: inline-block;
+
+      flex-shrink: 0;
+
+    }
+
+    .badge-pill.success { background: var(--accent-emerald-subtle); color: var(--accent-emerald); }
+
+    .badge-pill.failed { background: var(--accent-rose-subtle); color: var(--accent-rose); }
+

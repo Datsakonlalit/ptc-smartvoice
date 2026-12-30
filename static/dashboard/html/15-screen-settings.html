@@ -1,0 +1,392 @@
+      <!-- ==================================================================
+
+           แท็บที่ 4: ตั้งค่าและควบคุมอุปกรณ์ (SETTINGS & HARDWARE CONTROL)
+
+           ================================================================== -->
+
+      <section id="screen-settings" class="app-screen">
+
+        <div class="settings-container">
+
+          <!-- แถบสลับหมวดหมู่: บอร์ดลูกและโซนประกาศ vs ระบบและเสียงประกาศ + เวอร์ชันบอร์ดแม่ -->
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; grid-column: 1 / -1;">
+            <div class="settings-category-tabs" id="settingsCategoryTabs" role="tablist" aria-label="หมวดหมู่การตั้งค่า" style="margin-bottom:0;">
+              <button type="button" class="settings-cat-btn active" id="btnSettingsCatPower" onclick="switchSettingsCategory('power')">บอร์ดลูกและโซนประกาศ</button>
+              <button type="button" class="settings-cat-btn" id="btnSettingsCatSystem" onclick="switchSettingsCategory('system')">ระบบและเสียงประกาศ</button>
+            </div>
+            <span class="v3-ver-pill is-ok tabular-nums" id="settingsMasterVersionBadge" title="เวอร์ชันซอฟต์แวร์ระบบหลัก">ระบบหลัก: กำลังตรวจสอบ...</span>
+          </div>
+
+          <!-- ==================== หมวด 1: บอร์ดลูกและโซนประกาศ ==================== -->
+
+          <!-- 1) จัดการบอร์ดลูกและโซนประกาศทั้งหมด (เต็มแถว) -->
+          <div class="settings-card" id="settingsChildNodesCard" data-settings-cat="power" style="grid-column: 1 / -1;">
+            <div class="card-title-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:12px; border-bottom:1px solid #F1F5F9;">
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div class="card-title" style="font-size:15.5px; font-weight:700;">บอร์ดลำโพงและโซนประกาศ</div>
+                <span class="badge-pill tabular-nums" id="settingsNodesOnlineBadge" style="background:#ECFDF5; color:#059669; border:1px solid #A7F3D0; font-size:11.5px; padding:3px 10px;">ออนไลน์ 0 / 0 โซน</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="preset-u-btn primary" id="btnAddBoard" onclick="openAddBoard()" style="height:36px; padding:0 14px; font-size:12.5px;">เพิ่มบอร์ดใหม่</button>
+                <button type="button" class="preset-u-btn" id="btnTestSpeaker" onclick="testHardwareSpeaker()" style="height:36px; padding:0 14px; font-size:12.5px;">ทดสอบเสียงทุกโซน (880Hz)</button>
+                <button type="button" class="preset-u-btn" id="btnRefreshChildNodes" onclick="loadV3ChildNodes(true)" style="height:36px; padding:0 14px; font-size:12.5px;">รีเฟรชสถานะ</button>
+              </div>
+            </div>
+            <div id="v3ChildNodesContainer">
+              <div class="v3-nodes-empty">
+                ยังไม่มีบอร์ดลูกเชื่อมต่อในขณะนี้ — เมื่อบอร์ดลูกเชื่อมต่อผ่านเครือข่ายจะแสดงสถานะและการควบคุมที่นี่โดยอัตโนมัติ
+              </div>
+            </div>
+            <div id="hwTestResultBox" style="display:none; margin-top:12px; padding:10px 12px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; font-size:12.5px;"></div>
+          </div>
+
+          <!-- 2) ตั้งค่าเวลาอุ่นเครื่องและหน่วงปิดไฟแอมป์อัตโนมัติ (เต็มแถว) -->
+          <div class="settings-card" id="settingsPowerConfigCard" data-settings-cat="power" style="grid-column: 1 / -1;">
+            <div class="card-title-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:12px; border-bottom:1px solid #F1F5F9;">
+              <div>
+                <div class="card-title" style="font-size:15px; font-weight:700;">ตั้งค่าเวลาอุ่นเครื่องและปิดไฟแอมป์อัตโนมัติ</div>
+                <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">กำหนดเวลาเปิดไฟแอมป์ล่วงหน้าก่อนประกาศ และเวลาหน่วงก่อนตัดไฟหลังจบประกาศ</div>
+              </div>
+              <button type="button" class="preset-u-btn primary" id="btnSavePowerSettings" onclick="saveSystemSettings()" style="height:36px; padding:0 18px; flex-shrink:0;">บันทึกตั้งค่าไฟฟ้า</button>
+            </div>
+            <!-- คงค่ามาตรฐาน PA20 ไว้เพื่อความเข้ากันได้ของ API -->
+            <select id="settingRelayPin" style="display:none;" aria-hidden="true">
+              <option value="PA20" selected>PA20</option>
+              <option value="PA6">PA6</option>
+            </select>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-top:12px;">
+              <div class="form-group" style="margin:0;">
+                <label class="form-label" for="settingPrewarmSeconds">เวลาอุ่นเครื่องไฟแอมป์ล่วงหน้า</label>
+                <select class="form-select" id="settingPrewarmSeconds" style="height:40px;">
+                  <option value="0">0 วินาที (ประกาศทันที)</option>
+                  <option value="5">5 วินาที (เร็ว)</option>
+                  <option value="15">15 วินาที</option>
+                  <option value="30">30 วินาที</option>
+                  <option value="60" selected>60 วินาที (มาตรฐาน)</option>
+                  <option value="90">90 วินาที</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label" for="settingCooldownSeconds">หน่วงเวลาปิดไฟแอมป์หลังประกาศ</label>
+                <select class="form-select" id="settingCooldownSeconds" style="height:40px;">
+                  <option value="5">5 วินาที</option>
+                  <option value="10">10 วินาที</option>
+                  <option value="15">15 วินาที</option>
+                  <option value="30">30 วินาที</option>
+                  <option value="60" selected>60 วินาที (มาตรฐาน)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3) จัดการพื้นที่เก็บข้อมูลและไฟล์ในบอร์ด (แสดงวันคงเหลือก่อนโดนลบ + ปุ่มลบเพิ่มพื้นที่) -->
+          <div class="settings-card" id="settingsStorageLifecycleCard" data-settings-cat="power" style="grid-column: 1 / -1;">
+            <div class="card-title-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:12px; border-bottom:1px solid #F1F5F9;">
+              <div>
+                <div class="card-title" style="font-size:15px; font-weight:700;">จัดการพื้นที่เก็บข้อมูลและไฟล์ในบอร์ดแม่</div>
+                <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">ดูรายการไฟล์ที่เก็บไว้, อายุคงเหลือก่อนลบอัตโนมัติ และลบเพื่อเพิ่มพื้นที่ว่างได้ทันที (แคชจำกัดไม่เกิน 200MB อัตโนมัติ)</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="preset-u-btn" id="btnRefreshStorage" onclick="loadBoardStorageManager(true)" style="height:34px; padding:0 12px;">รีเฟรชพื้นที่</button>
+                <button type="button" class="preset-u-btn" id="btnPruneExpired" onclick="pruneBoardStorage('expired')" style="height:34px; padding:0 12px;">ลบไฟล์หมดอายุ</button>
+                <button type="button" class="preset-u-btn primary" id="btnPruneCache" onclick="pruneBoardStorage('cache')" style="height:34px; padding:0 14px;">ล้างแคชเสียงทั้งหมด</button>
+              </div>
+            </div>
+            <div id="storageSummaryBar" style="margin-top:12px; padding:12px 14px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; font-size:12.5px; color:#334155;">
+              กำลังโหลดข้อมูลพื้นที่บอร์ด...
+            </div>
+            <div id="storageFileList" style="margin-top:10px; max-height:260px; overflow-y:auto; border:1px solid #E2E8F0; border-radius:10px; background:#FFFFFF;">
+              <div style="padding:14px; text-align:center; font-size:12.5px; color:#64748B;">กำลังโหลดรายการไฟล์...</div>
+            </div>
+          </div>
+
+          <!-- ==================== หมวด 2: ระบบและเสียงประกาศ ==================== -->
+
+          <!-- 1) พักการประกาศเสียงชั่วคราว -->
+          <div class="settings-card settings-cat-hidden" id="settingsMasterPauseCard" data-settings-cat="system" style="grid-column: 1 / -1;">
+            <div class="card-title-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div class="card-title" style="font-size:15px; font-weight:700;">พักการประกาศเสียงชั่วคราว</div>
+              <span class="badge-pill" id="settingsMasterPauseBadge" style="background:#ECFDF5; color:#059669; font-size:11.5px; padding:3px 10px; flex-shrink:0;">ปกติ</span>
+            </div>
+            <div class="control-row" style="align-items:center; justify-content:space-between; margin-top:8px; flex-wrap:wrap; gap:10px;">
+              <div class="control-meta">
+                <div class="control-label" id="settingsMasterPauseDesc">ระบบเปิดการทำงานอัตโนมัติตามปกติ</div>
+                <div style="font-size:12px; color:var(--text-secondary); margin-top:3px;">งดประกาศเสียงตามตารางเวลาทั้งหมดชั่วคราว โดยไม่ลบตารางที่ตั้งไว้</div>
+              </div>
+              <button type="button" class="preset-u-btn" id="btnToggleMasterPause" onclick="toggleMasterPause()" style="height:38px; padding:0 16px;">พักระบบเสียงชั่วคราว</button>
+            </div>
+          </div>
+
+          <!-- 2) ตั้งค่าเสียงประกาศเริ่มต้น -->
+          <div class="settings-card settings-cat-hidden" id="settingsSystemConfigCard" data-settings-cat="system" style="grid-column: 1 / -1;">
+            <div class="card-title-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-bottom:12px; border-bottom:1px solid #F1F5F9;">
+              <div>
+                <div class="card-title" style="font-size:15px; font-weight:700;">ตั้งค่าเสียงประกาศเริ่มต้น</div>
+                <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">ใช้กับประกาศที่สร้างใหม่ ส่วนข้อความเดิมในคลังเปลี่ยนได้ที่หน้าคลังข้อความ</div>
+              </div>
+              <button type="button" class="preset-u-btn primary" id="btnSaveSystemSettings" onclick="saveSystemSettings()" style="height:36px; padding:0 18px;">บันทึกการตั้งค่า</button>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; align-items:end; margin-top:12px;">
+              <div class="form-group" style="margin:0;">
+                <label class="form-label" for="settingDefaultVoice">เสียงผู้ประกาศเริ่มต้น</label>
+                <select class="form-select" id="settingDefaultVoice" style="height:40px;">
+                  <option value="female" selected>เสียงผู้หญิง</option>
+                  <option value="male">เสียงผู้ชาย</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label" for="settingDefaultSpeed">ความเร็วเสียงพูดเริ่มต้น</label>
+                <select class="form-select" id="settingDefaultSpeed" style="height:40px;">
+                  <option value="0.92x">ช้าชัด (0.92 เท่า)</option>
+                  <option value="1.00x" selected>ปกติ (1.00 เท่า)</option>
+                  <option value="1.20x">กระชับ (1.20 เท่า)</option>
+                </select>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#F8FAFC; border:1px solid var(--border-subtle); border-radius:8px; height:40px; padding:0 12px;">
+                <span style="font-size:12.5px; font-weight:600; color:var(--text-primary);">เปิดกริ่งนำ</span>
+                <label class="preset-switch-wrap">
+                  <input type="checkbox" id="settingDefaultChime" checked>
+                  <span class="preset-switch-slider"></span>
+                </label>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#F8FAFC; border:1px solid var(--border-subtle); border-radius:8px; height:40px; padding:0 12px;">
+                <span style="font-size:12.5px; font-weight:600; color:var(--text-primary);">เปิดกริ่งปิดท้าย</span>
+                <label class="preset-switch-wrap">
+                  <input type="checkbox" id="settingDefaultOutro" checked>
+                  <span class="preset-switch-slider"></span>
+                </label>
+              </div>
+              <div style="grid-column: 1 / -1; background:#F8FAFC; border:1px solid var(--border-subtle); border-radius:8px; padding:12px 14px; display:flex; flex-direction:column; gap:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                  <div>
+                    <span style="font-size:13px; font-weight:700; color:var(--text-primary);">ความดังเสียงในไฟล์ประกาศ</span>
+                    <span style="display:block; font-size:11.5px; color:var(--text-muted);">ปรับระดับความดัง 0%–100% พร้อมระบบป้องกันเสียงแตกอัตโนมัติ (แนะนำ 80%)</span>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span id="settingMasterVolumeLabel" class="tabular-nums" style="font-size:12.5px; font-weight:700; color:#8B0016; background:#FFF1F2; border:1px solid #FECDD3; padding:3px 10px; border-radius:999px;">80% • พอดี (แนะนำ)</span>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnResetMasterVolume" onclick="resetMasterVolumeDefault()" style="font-size:11.5px; padding:4px 10px; height:28px;">รีเซ็ต 80%</button>
+                  </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; width:100%;">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnStepDownMasterVolume" onclick="stepMasterVolume(-5)" style="font-size:12px; font-weight:700; padding:4px 10px; height:30px; flex-shrink:0;">-5%</button>
+                  <input type="range" id="settingMasterVolume" min="0" max="100" step="5" value="80" oninput="onMasterVolumeInput(this.value)" style="flex:1; accent-color:#800020; cursor:pointer;">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnStepUpMasterVolume" onclick="stepMasterVolume(5)" style="font-size:12px; font-weight:700; padding:4px 10px; height:30px; flex-shrink:0;">+5%</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3) ซิงค์เวลามาตรฐาน -->
+          <div class="settings-card settings-cat-hidden" id="settingsTimeSyncCard" data-settings-cat="system">
+            <div class="card-title-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div class="card-title" style="font-size:15px; font-weight:700;">ตั้งค่าและซิงค์เวลามาตรฐาน</div>
+            </div>
+            <div style="background:#F8FAFC; border:1px solid var(--border-subtle); border-radius:8px; padding:10px 12px; display:flex; flex-direction:column; gap:6px; margin-top:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px;">
+                <span style="color:var(--text-secondary);">เวลาเครื่องแม่ข่าย:</span>
+                <span id="settingsBoardTime" class="tabular-nums" style="font-weight:700; color:var(--text-primary); font-size:13.5px;">กำลังโหลด...</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px; border-top:1px dashed var(--border-subtle); padding-top:6px;">
+                <span style="color:var(--text-secondary);">เวลาเครื่องนี้:</span>
+                <span id="settingsBrowserTime" class="tabular-nums" style="font-weight:700; color:#800020; font-size:13.5px; margin-left:8px; white-space:nowrap;">กำลังโหลด...</span>
+              </div>
+            </div>
+            <div class="control-row" style="align-items:center; justify-content:space-between; margin-top:10px; flex-wrap:wrap; gap:10px;">
+              <div class="control-meta">
+                <div class="control-label" style="font-size:12.5px;">เวลามาตรฐานประเทศไทย (UTC+7)</div>
+              </div>
+              <button type="button" class="preset-u-btn" id="btnSyncTime" onclick="syncWorldTimeToSystem()" style="height:36px; padding:0 14px;">ซิงค์เวลาอินเทอร์เน็ต</button>
+            </div>
+          </div>
+
+          <!-- 4) สถานะระบบและวันหยุด -->
+          <div class="settings-card settings-cat-hidden" id="settingsSystemStatusCard" data-settings-cat="system">
+            <div class="card-title-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div class="card-title" style="font-size:15px; font-weight:700;">สถานะระบบและวันหยุด</div>
+            </div>
+            <div class="status-indicator-row" style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border-subtle); margin-top:6px;">
+              <div class="control-label" style="font-size:12.5px;">การเชื่อมต่อเครือข่าย</div>
+              <span class="badge-pill" id="settingsNetworkBadge" style="background:#DCFCE7; color:#15803D; font-size:11.5px; padding:3px 10px; flex-shrink:0;">ปกติ</span>
+            </div>
+            <div class="status-indicator-row" style="display:flex; justify-content:space-between; align-items:center; padding:8px 0;">
+              <div class="control-label" style="font-size:12.5px;">ระบบจัดเก็บไฟล์เสียงและแคช</div>
+              <span class="badge-pill" id="settingsStorageBadge" style="background:#DCFCE7; color:#15803D; font-size:11.5px; padding:3px 10px; flex-shrink:0;">พร้อมใช้งาน</span>
+            </div>
+            <div class="control-row" style="align-items:center; justify-content:space-between; margin-top:8px; padding-top:10px; border-top:1px dashed var(--border-subtle); flex-wrap:wrap; gap:10px;">
+              <div class="control-meta">
+                <div class="control-label" style="font-size:12.5px;">วันหยุดและช่วงปิดเทอม</div>
+                <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">ข้ามประกาศอัตโนมัติในวันหยุดราชการหรือปิดภาคเรียน</div>
+              </div>
+              <button type="button" class="preset-u-btn" id="btnSettingsManageHolidays" onclick="switchMainTab('holidays')" style="height:36px; padding:0 14px; gap:6px;">
+                <span>จัดการวันหยุด</span>
+                <span class="holiday-active-badge badge-pill" style="font-size:11px; padding:1px 6px; background:#DCFCE7; color:#15803D;">0 วัน</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4.5) แชร์ลิงก์ควบคุมระยะไกล (Tailscale & Wi-Fi ปัจจุบัน) -->
+          <div class="settings-card settings-cat-hidden" id="settingsRemoteShareCard" data-settings-cat="system" style="grid-column: 1 / -1;">
+            <div class="card-title-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div class="card-title" style="font-size:15px; font-weight:700;">แชร์ลิงก์ควบคุมระยะไกล (Tailscale &amp; Wi-Fi)</div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="badge-pill" id="webRemoteShareStatusBadge" style="background:#E0F2FE; color:#0369A1; font-size:11.5px; padding:3px 10px;">กำลังตรวจ...</span>
+                <button type="button" class="preset-u-btn" onclick="loadWebRemoteShareInfo(true)" style="height:32px; padding:0 12px; font-size:12px;">รีเฟรช</button>
+              </div>
+            </div>
+            <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-top:10px;">
+              <div id="webRemoteShareQr" style="width:116px; height:116px; background:#fff; border:1px solid var(--border-subtle); border-radius:10px; padding:6px; display:flex; align-items:center; justify-content:center; flex-shrink:0;"></div>
+              <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:8px;">
+                <div style="font-size:12px; color:var(--text-secondary);" id="webRemoteShareMeta">Wi-Fi ปัจจุบัน: - · LAN: -</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <input id="webRemoteShareUrl" type="text" readonly value="" style="flex:1; min-width:200px; padding:7px 10px; border:1px solid var(--border-subtle); border-radius:8px; font-family:monospace; font-size:12.5px; background:#F8FAFC;">
+                  <button type="button" class="preset-u-btn primary" onclick="copyWebRemoteShareUrl()" style="height:36px; padding:0 14px; font-weight:700;">คัดลอกลิงก์</button>
+                </div>
+                <div style="font-size:11.5px; color:var(--text-secondary);">สแกน QR หรือส่งลิงก์ Tailscale นี้ให้มือถือ/คอมภายนอกเปิดใช้งานได้ทันทีโดยไม่ต้องอยู่ Wi-Fi เดียวกัน</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4.6) หน้าแก้ไขโค้ด -->
+          <div class="settings-card settings-cat-hidden" id="settingsCodeEditCard" data-settings-cat="system" style="grid-column: 1 / -1;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+              <div style="min-width:0; flex:1 1 240px;">
+                <div class="card-title" style="font-size:15px; font-weight:700;">แก้ไขโค้ดและข้อความในระบบ</div>
+                <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">ตรวจให้ก่อนใช้งานจริง และย้อนกลับได้ ต้องใช้รหัสหน้าแก้โค้ด</div>
+              </div>
+              <a class="preset-u-btn" id="linkCodeEdit" href="/code" style="min-height:44px; padding:0 16px; display:inline-flex; align-items:center; text-decoration:none;">เปิดหน้าแก้ไขโค้ด</a>
+            </div>
+          </div>
+
+          <!-- 5) ล้างข้อมูลทั้งระบบ (Factory Reset) -->
+          <div class="settings-card settings-cat-hidden" id="settingsFactoryResetCard" data-settings-cat="system" style="grid-column: 1 / -1; border-color: rgba(220, 38, 38, 0.25); background: rgba(254, 242, 242, 0.5); padding: 14px 18px;">
+            <div class="factory-reset-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+              <div class="factory-reset-meta" style="display:flex; flex-direction:column; gap:2px; min-width:0; flex:1 1 240px;">
+                <div class="card-title" style="font-size:14.5px; color:#991B1B; font-weight:700;">ล้างข้อมูลทั้งระบบ (คืนค่าเริ่มต้น)</div>
+                <div class="card-subtitle" style="font-size:12px; color:#7F1D1D;">
+                  ลบตารางเวลา คลังประกาศ และประวัติการทำงานทั้งหมด และรีเซ็ตลำดับรหัสใหม่ให้เริ่มนับที่ 1
+                </div>
+              </div>
+              <div class="factory-reset-actions" style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                <span style="font-size:11.5px; color:#991B1B; font-weight:500;">* ตัดเสียงและล้างข้อมูลถาวร</span>
+                <button type="button" id="btnOpenFactoryResetModal" class="preset-u-btn danger" style="height:38px; padding:0 18px; font-weight:700;" onclick="openFactoryResetModal()">ล้างข้อมูลทั้งระบบ</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6) เกี่ยวกับระบบและผู้พัฒนา -->
+          <div class="settings-card settings-cat-hidden" id="settingsDeveloperCreditCard" data-settings-cat="system" style="grid-column: 1 / -1; border-color: #E2E8F0; background: #FFFFFF; padding: 16px 18px;">
+            <div class="card-title-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:12px; border-bottom:1px solid #F1F5F9;">
+              <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                <img src="/static/favicon.png?v=2" alt="วิทยาลัยเทคนิคแพร่" width="36" height="36" style="border-radius:8px; object-fit:contain; flex-shrink:0;">
+                <div>
+                  <div class="card-title" style="font-size:14.5px; color:#0F172A; font-weight:700;">เกี่ยวกับระบบและผู้พัฒนา</div>
+                  <div style="font-size:12px; color:#64748B;">ระบบประกาศเสียงตามสายอัตโนมัติ · วิทยาลัยเทคนิคแพร่</div>
+                </div>
+              </div>
+              <span class="badge-pill" style="background:#FDF2F4; color:#800020; border:1px solid #FECDD3; font-size:11.5px; font-weight:600; padding:3px 10px;">วิทยาลัยเทคนิคแพร่</span>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-top:12px;">
+              <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:10px 12px;">
+                <div style="font-size:11px; color:#64748B; font-weight:500;">ผู้พัฒนาระบบ</div>
+                <div style="font-size:13.5px; color:#0F172A; font-weight:700; margin-top:2px;">นายดัสกร ลาลิตร</div>
+              </div>
+              <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:10px 12px;">
+                <div style="font-size:11px; color:#64748B; font-weight:500;">ระดับชั้น / สาขาวิชา</div>
+                <div style="font-size:13px; color:#1E293B; font-weight:600; margin-top:2px;">นักศึกษา ปวส.2 สาขาเทคโนโลยีคอมพิวเตอร์</div>
+              </div>
+              <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:10px 12px;">
+                <div style="font-size:11px; color:#64748B; font-weight:500;">สถาปัตยกรรมระบบ</div>
+                <div style="font-size:13px; color:#1E293B; font-weight:600; margin-top:2px;">เครื่องแม่ข่ายกลางและบอร์ดลูกหลายโซน</div>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid #F1F5F9;">
+              <a href="https://www.facebook.com/datsakon.lalit" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:8px; border:1px solid #BFDBFE; background:#EFF6FF; color:#1D4ED8; font-size:12px; font-weight:600; text-decoration:none; white-space:nowrap;">
+                <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+                <span>เฟซบุ๊กผู้พัฒนา</span>
+              </a>
+              <a href="https://github.com/Datsakonlalit" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:8px; border:1px solid #CBD5E1; background:#F8FAFC; color:#0F172A; font-size:12px; font-weight:600; text-decoration:none; white-space:nowrap;">
+                <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
+                <span>คลังโค้ดผู้พัฒนา</span>
+              </a>
+              <a href="https://www.facebook.com/pr.technicphrae" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:8px; border:1px solid #FECDD3; background:#FDF2F4; color:#800020; font-size:12px; font-weight:600; text-decoration:none; white-space:nowrap;">
+                <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+                <span>ประชาสัมพันธ์ วิทยาลัยเทคนิคแพร่</span>
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- แถบเมนูด้านล่างสำหรับจอมือถือ (Fixed Bottom Navigation 60px) -->
+
+  <nav class="bottom-nav-bar" id="mobileBottomNav">
+
+    <div class="bottom-nav-item active" id="bnav-tab-calendar" onclick="switchMainTab('calendar')">
+
+      <!-- Calendar Icon -->
+
+      <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+
+      <span>ตารางประกาศ</span>
+
+    </div>
+
+    <div class="bottom-nav-item" id="bnav-tab-studio" onclick="switchMainTab('studio')">
+
+      <!-- Megaphone Icon -->
+
+      <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+
+      <span>สตูดิโอ</span>
+
+    </div>
+
+    <div class="bottom-nav-item" id="bnav-tab-presets" onclick="switchMainTab('presets')">
+
+      <!-- Library / Bookmark Icon -->
+
+      <svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+
+      <span>คลังข้อความ</span>
+
+    </div>
+
+    <div class="bottom-nav-item" id="bnav-tab-holidays" onclick="switchMainTab('holidays')">
+      <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+      <span>วันหยุด</span>
+    </div>
+
+    <div class="bottom-nav-item" id="bnav-tab-history" onclick="switchMainTab('history')">
+
+      <!-- History Icon -->
+
+      <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+
+      <span>ประวัติการประกาศ</span>
+
+    </div>
+
+    <div class="bottom-nav-item" id="bnav-tab-settings" onclick="switchMainTab('settings')">
+
+      <!-- Settings Icon -->
+
+      <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+
+      <span>ตั้งค่า</span>
+
+    </div>
+
+  </nav>
+
+  <!-- กล่องแจ้งเตือน Toast Notification -->
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+

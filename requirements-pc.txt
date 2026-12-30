@@ -1,0 +1,16 @@
+# What a computer needs for PTC Voice (code page, Pi update, USB) and to try the system on the computer itself.
+fastapi
+uvicorn[standard]
+python-multipart
+websockets
+apscheduler
+edge-tts>=7.3.1
+gTTS>=2.5.4
+aiosqlite
+paramiko
+scp
+pyserial
+esptool
+platformio
+pytest
+httpx

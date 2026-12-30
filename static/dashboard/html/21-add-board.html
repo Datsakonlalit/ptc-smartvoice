@@ -1,0 +1,35 @@
+  <!-- หน้าต่างเพิ่มบอร์ดใหม่ (js/24-add-board.js) -->
+  <div class="modal-overlay" id="addBoardOverlay" role="dialog" aria-modal="true" aria-labelledby="addBoardTitle">
+    <div class="modal-card">
+      <div class="modal-header"><h3 class="modal-title" id="addBoardTitle">เพิ่มบอร์ดใหม่</h3></div>
+
+      <form id="addBoardForm" onsubmit="createBoardPairing(event)" style="display:grid; gap:14px;">
+        <fieldset class="add-board-kinds">
+          <legend class="form-label" style="margin-bottom:6px;">ชนิดบอร์ด</legend>
+          <label><input type="radio" name="addBoardKind" value="esp32" checked> ESP32-C3 + PCM5102</label>
+          <label><input type="radio" name="addBoardKind" value="pi"> Orange Pi / Raspberry Pi</label>
+        </fieldset>
+        <div class="add-board-field">
+          <label class="form-label" for="addBoardName">ชื่อโซน</label>
+          <input class="form-input" id="addBoardName" maxlength="80" required placeholder="เช่น อาคาร 2 ชั้น 1">
+        </div>
+        <div class="add-board-status" id="addBoardError" data-state="error" role="alert" hidden></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeAddBoard()">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary" id="addBoardSubmit">สร้างรหัสจับคู่</button>
+        </div>
+      </form>
+
+      <div id="addBoardResult" style="display:grid; gap:14px;" hidden>
+        <div>
+          <div class="form-label">รหัสจับคู่ (ใช้ได้ครั้งเดียว)</div>
+          <div class="add-board-code" id="addBoardCode"></div>
+        </div>
+        <ol class="add-board-steps" id="addBoardSteps"></ol>
+        <div class="add-board-status" id="addBoardStatus" aria-live="polite"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-primary" onclick="closeAddBoard()">ปิด</button>
+        </div>
+      </div>
+    </div>
+  </div>

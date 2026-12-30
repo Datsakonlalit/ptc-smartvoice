@@ -1,0 +1,658 @@
+  <!-- ======================================================================
+
+       MODAL 1: ยืนยันการควบคุมไฟลำโพง
+
+       ====================================================================== -->
+
+  <div class="modal-overlay" id="relayModalOverlay">
+
+    <div class="modal-card">
+
+      <div class="modal-header">
+
+        <h3 class="modal-title">ยืนยันการเปิด-ปิดไฟลำโพง</h3>
+
+      </div>
+
+      <p style="color:var(--text-secondary); font-size:13.5px;" id="relayModalPrompt">
+
+        คุณต้องการสั่งเปิดไฟเพาเวอร์แอมป์ลำโพงด้วยตนเองใช่หรือไม่?
+
+      </p>
+
+      <div style="font-size:12px; color:var(--accent-amber); background:var(--accent-amber-subtle); padding:10px 14px; border-radius:6px; border:1px solid var(--accent-amber-border);">
+
+        ระบบมีความปลอดภัยตัดไฟอัตโนมัติหากเปิดค้างเกิน 10 นาที เพื่อถนอมอุปกรณ์
+
+      </div>
+
+      <div class="modal-actions">
+
+        <button class="btn btn-secondary" onclick="closeRelayModal()">ยกเลิก</button>
+
+        <button class="btn btn-primary" onclick="confirmRelayToggle()">ยืนยันดำเนินการ</button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ======================================================================
+
+       MODAL 2: รายละเอียดและการจัดการรายการประกาศ
+
+       ====================================================================== -->
+
+  <div class="modal-overlay" id="eventModalOverlay">
+
+    <div class="modal-card">
+
+      <div class="modal-header">
+
+        <h3 class="modal-title" id="eventDetailTitle">รายละเอียดรายการประกาศ</h3>
+
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:12px; font-size:13px;" id="eventDetailBody">
+
+        <!-- Injected via JavaScript -->
+
+      </div>
+
+      <div class="modal-actions" id="eventDetailActions">
+
+        <button class="btn btn-secondary" onclick="closeEventModal()">ปิด</button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ======================================================================
+
+       MODAL 3: ยืนยันการสั่งประกาศทันทีออกลำโพง
+
+       ====================================================================== -->
+
+  <div class="modal-overlay" id="instantBroadcastModalOverlay">
+
+    <div class="modal-card" style="max-width:480px;">
+
+      <div class="modal-header">
+
+        <h3 class="modal-title" style="display:flex; align-items:center; gap:8px;">
+
+          <!-- Radio Broadcast SVG Icon -->
+
+          <svg class="icon" style="color:var(--accent-orange, #f97316);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"></circle><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"></path></svg>
+
+          <span>ยืนยันการสั่งประกาศทันที</span>
+
+        </h3>
+
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:12px; font-size:13px;">
+
+        <div style="font-size:12px; color:var(--accent-amber); background:var(--accent-amber-subtle); padding:10px 14px; border-radius:6px; border:1px solid var(--accent-amber-border); display:flex; align-items:center; gap:8px;">
+
+          <!-- Alert Triangle SVG Icon -->
+
+          <svg class="icon icon-sm" viewBox="0 0 24 24" style="flex-shrink:0;"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+
+          <span><strong>คำเตือน:</strong> ระบบจะเปิดไฟเพาเวอร์แอมป์และส่งเสียงออกลำโพงทันที</span>
+
+        </div>
+
+        <div>
+
+          <label style="font-size:11.5px; font-weight:600; color:var(--text-muted); text-transform:uppercase;">ข้อความที่จะประกาศ</label>
+
+          <div id="confirmInstantTextPreview" style="margin-top:4px; padding:10px 12px; background:var(--bg-muted); border:1px solid var(--border-subtle); border-radius:6px; font-size:13.5px; line-height:1.5; color:var(--text-primary); max-height:120px; overflow-y:auto; word-break:break-word;">
+
+            -
+
+          </div>
+
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:6px; padding:10px 12px;">
+
+          <div>
+
+            <span style="font-size:11px; color:var(--text-muted); display:block;">ผู้พากย์เสียง</span>
+
+            <strong id="confirmInstantVoice" style="font-size:12.5px; color:var(--text-primary);">-</strong>
+
+          </div>
+
+          <div>
+
+            <span style="font-size:11px; color:var(--text-muted); display:block;">ความเร็วเสียง</span>
+
+            <strong id="confirmInstantSpeed" style="font-size:12.5px; color:var(--text-primary);">-</strong>
+
+          </div>
+
+          <div>
+
+            <span style="font-size:11px; color:var(--text-muted); display:block;">เสียงกริ่งนำ</span>
+
+            <strong id="confirmInstantChime" style="font-size:12.5px; color:var(--text-primary);">-</strong>
+
+          </div>
+
+          <div>
+
+            <span style="font-size:11px; color:var(--text-muted); display:block;">จำนวนรอบประกาศ</span>
+
+            <strong id="confirmInstantRepeats" style="font-size:12.5px; color:var(--text-primary);">-</strong>
+
+          </div>
+
+          <div>
+
+            <span style="font-size:11px; color:var(--text-muted); display:block;">เสียงกริ่งปิดท้าย</span>
+
+            <strong id="confirmInstantOutro" style="font-size:12.5px; color:var(--text-primary);">-</strong>
+
+          </div>
+
+          <div>
+
+            <span style="font-size:11px; color:var(--text-muted); display:block;">เวลาอุ่นแอมป์</span>
+
+            <strong id="confirmInstantPrewarm" style="font-size:12.5px; color:var(--accent-crimson, #991b1b);">-</strong>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="modal-actions" style="margin-top:16px;">
+
+        <button class="btn btn-secondary" onclick="closeInstantBroadcastModal()">ยกเลิก</button>
+
+        <button class="btn btn-primary" id="btnConfirmInstantBroadcast" onclick="confirmInstantBroadcast()" style="background:var(--accent-orange, #f97316); border-color:var(--accent-orange, #ea580c); color:#ffffff; font-weight:700;">
+
+          <!-- Play SVG Icon -->
+
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+
+          <span>ยืนยันสั่งประกาศทันที</span>
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ======================================================================
+
+       MODAL 5: จัดการวันหยุดและช่วงปิดภาคเรียน (HOLIDAYS & TERM BREAKS)
+
+       ====================================================================== -->
+
+  <div class="modal-overlay" id="holidayModalOverlay">
+
+    <div class="modal-card holiday-modal-dialog" id="holidayModalCard">
+
+      <div class="modal-header">
+
+        <h3 class="modal-title" style="display:flex; align-items:center; gap:8px;">
+
+          <svg class="icon" style="color:var(--accent-blue);" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+
+          <span>จัดการวันหยุดและช่วงปิดภาคเรียน</span>
+
+        </h3>
+
+        <button class="btn btn-secondary btn-sm" onclick="closeHolidayModal()" style="min-width:36px; min-height:36px; padding:4px 10px; display:inline-flex; align-items:center; justify-content:center;">✕</button>
+
+      </div>
+
+      <div class="holiday-modal-body">
+
+        <!-- ส่วนที่ 1: ฟอร์มเพิ่มวันหยุด/ปิดเทอมแบบ Clean Stacked Grid -->
+
+        <div class="holiday-form-stacked holiday-form-card">
+
+          <!-- แถวที่ 1: หัวข้อ + เติมด่วน -->
+
+          <div class="holiday-form-header-row">
+
+            <div class="holiday-form-title">
+
+              <svg class="icon-xs" style="color:#8B0016; width:15px; height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+
+              <span>เพิ่มวันหยุด / ปิดเทอม</span>
+
+            </div>
+
+            <div class="quick-fill-bar">
+
+              <span class="quick-fill-label">เติมด่วน:</span>
+
+              <button type="button" class="btn-quick-fill" onclick="quickFillHoliday('ปิดภาคเรียนที่ 1', 'term_break')">+ ปิดภาคเรียนที่ 1</button>
+
+              <button type="button" class="btn-quick-fill" onclick="quickFillHoliday('ปิดภาคเรียนที่ 2', 'term_break')">+ ปิดภาคเรียนที่ 2</button>
+
+              <button type="button" class="btn-quick-fill" onclick="quickFillHoliday('ปิดภาคเรียนฤดูร้อน', 'term_break')">+ ปิดภาคเรียนฤดูร้อน</button>
+
+            </div>
+
+          </div>
+
+          <!-- กล่องกรอกข้อมูลแบบ Responsive Grid -->
+
+          <div class="holiday-form-grid">
+
+            <!-- แถวที่ 2: ชื่อและประเภท -->
+
+            <div class="holiday-form-row-main">
+
+              <div class="holiday-field-group holiday-field-title">
+
+                <label class="holiday-field-label" for="holidayTitleInput">ชื่อวันหยุด / ปิดภาคเรียน</label>
+
+                <input type="text" id="holidayTitleInput" class="form-input holiday-field-input" placeholder="">
+
+              </div>
+
+              <div class="holiday-field-group holiday-field-type">
+
+                <label class="holiday-field-label" for="holidayTypeSelect">ประเภท</label>
+
+                <select id="holidayTypeSelect" class="form-select holiday-field-select">
+
+                  <option value="term_break">ช่วงปิดภาคเรียน</option>
+
+                  <option value="public">วันหยุดราชการ</option>
+
+                  <option value="custom">วันหยุดพิเศษ</option>
+
+                </select>
+
+              </div>
+
+            </div>
+
+            <!-- แถวที่ 3: วันที่ รอบการใช้งาน และปุ่มบันทึก -->
+
+            <div class="holiday-form-row-sub">
+
+              <div class="holiday-field-group holiday-field-start">
+
+                <label class="holiday-field-label" for="holidayStartDateInput">วันที่เริ่มต้น</label>
+
+                <input type="date" id="holidayStartDateInput" class="form-input holiday-field-input">
+
+              </div>
+
+              <div class="holiday-field-group holiday-field-end">
+
+                <label class="holiday-field-label" for="holidayEndDateInput">วันที่สิ้นสุด (ไม่บังคับ)</label>
+
+                <input type="date" id="holidayEndDateInput" class="form-input holiday-field-input" placeholder="">
+
+              </div>
+
+              <div class="holiday-field-group holiday-field-recur">
+
+                <label class="holiday-field-label">รอบการใช้งาน</label>
+
+                <div class="holiday-seg-control" role="group" aria-label="รอบการใช้งาน">
+
+                  <button type="button" class="holiday-seg-btn active" id="btnRecurAnnual" onclick="setHolidayFormRecurring(1)">
+
+                    <svg class="icon-xs" style="width:13px; height:13px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+
+                    <span>ใช้ทุกปี</span>
+
+                  </button>
+
+                  <button type="button" class="holiday-seg-btn" id="btnRecurOnce" onclick="setHolidayFormRecurring(0)">
+
+                    <svg class="icon-xs" style="width:13px; height:13px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+
+                    <span>เฉพาะปีนี้</span>
+
+                  </button>
+
+                </div>
+
+              </div>
+
+              <div class="holiday-field-group holiday-field-submit">
+
+                <label class="holiday-field-label holiday-field-submit-label" style="visibility:hidden; opacity:0; user-select:none;">บันทึก</label>
+
+                <button type="button" class="holiday-btn-submit" onclick="submitNewHoliday()">
+
+                  <svg class="icon-xs" style="width:15px; height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+
+                  <span>บันทึกวันหยุด</span>
+
+                </button>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- ส่วนที่ 2: รายการวันหยุด (Pill Filter Bar + Single Clean Scroll List) -->
+
+        <div class="holiday-list-section">
+
+          <!-- แถบตัวกรอง Pill Filter Bar แถวเดียว -->
+
+          <div class="holiday-filter-bar">
+
+            <button type="button" class="holiday-filter-pill active" id="filterPillAll" onclick="setHolidayFilter('all')">
+
+              ทั้งหมด <span class="filter-count" id="pillCountAll">0</span>
+
+            </button>
+
+            <button type="button" class="holiday-filter-pill" id="filterPillActive" onclick="setHolidayFilter('active')">
+
+              เปิดใช้งาน <span class="filter-count" id="pillCountActive">0</span>
+
+            </button>
+
+            <button type="button" class="holiday-filter-pill" id="filterPillInactive" onclick="setHolidayFilter('inactive')">
+
+              ปิดอยู่ <span class="filter-count" id="pillCountInactive">0</span>
+
+            </button>
+
+          </div>
+
+          <div id="holidayListContainer" class="holiday-list-scroll">
+
+            <!-- Injected via JavaScript: renderHolidaysList() -->
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ======================================================================
+
+       MODAL 6: สร้างหรือแก้ไขข้อความสำเร็จรูป (PRESET EDIT/CREATE MODAL)
+
+       ====================================================================== -->
+
+  <div class="modal-overlay" id="presetModalOverlay">
+
+    <div class="modal-card" style="max-width:540px;">
+
+      <div class="modal-header">
+
+        <h3 class="modal-title" id="presetModalTitle" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+
+          <svg class="icon" style="color:var(--accent-blue); flex-shrink:0;" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+
+          <span id="presetModalTitleText">เพิ่มข้อความสำเร็จรูป</span>
+
+          <span id="presetModalOrderBadge" class="badge-pill tabular-nums" style="display:none; font-size:11px; font-weight:600; padding:2px 8px; border-radius:12px; background:#FDF2F4; color:#8B0016; border:1px solid #FECDD3; white-space:nowrap; flex-shrink:0;"></span>
+
+        </h3>
+
+        <button class="btn btn-secondary btn-sm" onclick="closePresetModal()" style="min-width:36px; width:36px; height:36px; min-height:36px; padding:4px 10px; display:inline-flex; align-items:center; justify-content:center;">✕</button>
+
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:12px;">
+
+        <input type="hidden" id="presetEditId" value="">
+
+        <div class="form-group">
+          <label class="form-label">ชื่อหัวข้อข้อความสำเร็จรูป</label>
+          <input type="text" id="presetFormTitle" class="form-input" placeholder="">
+        </div>
+
+        <div id="presetModalAudioFileInfo" style="display:none; padding:12px 14px; background:#EFF6FF; border:1px solid #BFDBFE; border-radius:8px; font-size:12.5px; color:#1D4ED8; line-height:1.5;">
+          <span style="font-weight:700;">🎵 รายการไฟล์เสียง (.WAV):</span> สามารถแก้ไขชื่อหัวข้อสำหรับแสดงผลและเลือกใช้งานได้ (หากต้องการเปลี่ยนไฟล์เสียง สามารถลบและอัปโหลดไฟล์ใหม่ได้)
+        </div>
+
+        <div id="presetModalTtsFields" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="form-group">
+            <label class="form-label">ข้อความประกาศ</label>
+            <textarea id="presetFormText" class="form-textarea" rows="4" placeholder=""></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">เสียงผู้ประกาศ</label>
+            <select id="presetFormVoice" class="form-select">
+              <option value="female">เสียงผู้หญิง</option>
+              <option value="male">เสียงผู้ชาย</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="presetFormSpeed">ความเร็วเสียงพูด</label>
+            <select id="presetFormSpeed" class="form-select">
+              <option value="0.92x">ช้าชัด (0.92 เท่า)</option>
+              <option value="1.00x">ปกติ (1.00 เท่า)</option>
+              <option value="1.20x">กระชับ (1.20 เท่า)</option>
+            </select>
+          </div>
+
+          <div class="preset-modal-grid-3">
+            <div class="form-group">
+              <label class="form-label">เสียงกริ่งนำ</label>
+              <select id="presetFormChime" class="form-select">
+                <option value="1">เปิดกริ่งนำ (3.0s)</option>
+                <option value="0">ปิดกริ่งนำ</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">เสียงกริ่งปิดท้าย</label>
+              <select id="presetFormOutro" class="form-select">
+                <option value="1">เปิดกริ่งปิด (3.0s)</option>
+                <option value="0">ปิดกริ่งปิด</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">จำนวนรอบประกาศ</label>
+              <select id="presetFormRepeats" class="form-select">
+                <option value="1">1 รอบ</option>
+                <option value="2">2 รอบ</option>
+                <option value="3">3 รอบ</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-actions" style="margin-top:16px;">
+
+        <button class="btn btn-secondary" onclick="closePresetModal()">ยกเลิก</button>
+
+        <button class="btn btn-primary" onclick="submitPresetForm()" id="btnSavePresetSubmit" style="gap:6px;">
+
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+
+          <span>บันทึกข้อความสำเร็จรูป</span>
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ======================================================================
+
+       MODAL 4: กล่องแสดงสถานะการโหลดและล็อกการทำงาน (GLOBAL LOADING POPUP)
+
+       ====================================================================== -->
+
+    <!-- ======================================================================
+
+       MODAL 7: CUSTOM SYSTEM MODAL POPUP (ระบบหน้าต่างแจ้งเตือนและยืนยันในตัว)
+
+       ====================================================================== -->
+
+  <div class="modal-overlay" id="systemModalOverlay" style="z-index: 10010;">
+
+    <div class="modal-card" style="max-width: 440px; border-radius: 12px;">
+
+      <div class="modal-header" style="align-items: center; gap: 10px;">
+
+        <div id="systemModalIconWrap" style="display:flex; align-items:center; justify-content:center;">
+
+          <!-- Injected SVG Icon based on type -->
+
+        </div>
+
+        <div style="flex:1;">
+
+          <div style="font-size:11px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">PTC SmartVoice • วิทยาลัยเทคนิคแพร่</div>
+
+          <h3 class="modal-title" id="systemModalTitle" style="font-size:15px; margin-top:2px;">แจ้งเตือนระบบ</h3>
+
+        </div>
+
+      </div>
+
+      <div id="systemModalBody" style="margin: 14px 0; font-size: 13.5px; line-height: 1.5; color: var(--text-secondary); word-break: break-word;">
+
+        <!-- Injected Message -->
+
+      </div>
+
+      <div class="modal-actions" id="systemModalActions" style="margin-top: 16px;">
+
+        <!-- Buttons injected dynamically -->
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="modal-overlay" id="unsavedSettingsModalOverlay" style="z-index: 1050;">
+    <div class="modal-card" style="max-width: 440px; border-radius: 12px;">
+      <div class="modal-header" style="align-items: center; gap: 10px;">
+        <div style="width:36px; height:36px; border-radius:50%; background:#FEF3C7; color:#D97706; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:11px; font-weight:600; color:var(--text-muted); letter-spacing:0.4px;">PTC SmartVoice • ยืนยันการเปลี่ยนหน้า</div>
+          <h3 class="modal-title" style="font-size:15px; margin-top:2px;">มีการเปลี่ยนแปลงการตั้งค่า</h3>
+        </div>
+      </div>
+      <div style="margin: 14px 0; font-size: 13.5px; line-height: 1.55; color: var(--text-secondary);">
+        คุณได้แก้ไขการตั้งค่าระบบไว้ แต่ยังไม่ได้กดบันทึก ต้องการบันทึกการตั้งค่าก่อนเปลี่ยนหน้าหรือไม่?
+      </div>
+      <div class="modal-actions" style="margin-top: 16px; display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary" id="btnUnsavedSettingsCancel" onclick="cancelUnsavedSettingsModal()">ยกเลิก</button>
+        <button type="button" class="btn btn-secondary" id="btnUnsavedSettingsDiscard" onclick="confirmUnsavedSettingsDiscard()">ไม่บันทึก</button>
+        <button type="button" class="btn btn-primary" id="btnUnsavedSettingsSave" onclick="confirmUnsavedSettingsSave()">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ยืนยันการล้างข้อมูลทั้งระบบ (Factory Reset) ล็อกปุ่ม 10 วินาที -->
+  <div class="modal-overlay" id="factoryResetModalOverlay" style="z-index: 1000;">
+    <div class="modal-card" style="max-width: 480px; border-radius: 12px; border: 1px solid rgba(220, 38, 38, 0.4);">
+      <div class="modal-header" style="align-items: center; gap: 10px;">
+        <div style="width:36px; height:36px; border-radius:50%; background:#fee2e2; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" style="stroke:#dc2626;"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:11px; font-weight:600; color:#dc2626; text-transform:uppercase;">คำเตือนระดับสูงสุด • การล้างข้อมูลทั้งระบบ</div>
+          <h3 class="modal-title" style="font-size:16px; margin-top:2px; color:#991b1b;">ยืนยันล้างข้อมูลทั้งระบบ (คืนค่าโรงงาน)</h3>
+        </div>
+      </div>
+      <div style="margin: 14px 0; font-size: 13px; line-height: 1.6; color: var(--text-primary);">
+        <p style="margin-bottom:8px; font-weight:600; color:#991b1b;">
+          การดำเนินการนี้จะลบข้อมูลต่อไปนี้ทั้งหมดอย่างถาวร:
+        </p>
+        <ul style="margin: 0 0 12px 18px; padding:0; color:var(--text-secondary);">
+          <li>ตารางเวลาประกาศออกอากาศทั้งหมด</li>
+          <li>คลังข้อความและไฟล์เสียงที่ผู้ใช้อัปโหลดทั้งหมด</li>
+          <li>รายการวันหยุดและประวัติการทำงานของระบบทั้งหมด</li>
+          <li>รีเซ็ตลำดับรหัสใหม่ให้เริ่มต้นที่ 1 (ID = 1)</li>
+        </ul>
+        <div style="padding:10px 12px; background:#fff1f2; border:1px solid #fecdd3; border-radius:8px; font-size:12px; color:#991b1b;">
+          <strong>คำเตือน:</strong> หากยืนยันแล้วจะไม่สามารถกู้คืนข้อมูลได้ กรุณาตรวจสอบให้แน่ใจก่อนดำเนินการ
+        </div>
+      </div>
+      <div class="modal-actions" style="margin-top: 16px; display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" id="btnCancelFactoryReset" onclick="closeFactoryResetModal()">ยกเลิก</button>
+        <button type="button" class="btn" id="btnConfirmFactoryReset" style="background:#dc2626; color:#ffffff; border-color:#b91c1c; font-weight:700; min-width:210px; opacity:0.6; cursor:not-allowed;" disabled onclick="confirmFactoryReset()">
+          กรุณาอ่านคำเตือน... ยืนยันได้ใน 10 วิ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sched-qv-overlay" id="scheduleQuickViewModal" role="dialog" aria-modal="true" onclick="if (event.target === this) closeScheduleQuickView()">
+    <div class="sched-qv-box">
+      <div class="sched-qv-header">
+        <div style="min-width:0; flex:1;">
+          <div style="font-size:11.5px; font-weight:700; color:#8B0016; margin-bottom:4px;">รายละเอียดรายการประกาศ</div>
+          <div id="schedQvTitle" style="font-size:17px; font-weight:800; color:#0F172A; line-height:1.35; word-break:break-word;">-</div>
+        </div>
+        <button type="button" class="cal-text-btn" onclick="closeScheduleQuickView()">ปิด</button>
+      </div>
+      <div class="sched-qv-body">
+        <div class="sched-qv-meta-grid" id="schedQvMetaGrid"></div>
+        <div>
+          <div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:6px;">เนื้อหาข้อความประกาศทั้งหมด</div>
+          <div class="sched-qv-text-box" id="schedQvMessage">-</div>
+        </div>
+      </div>
+      <div class="sched-qv-footer" id="schedQvFooter"></div>
+    </div>
+  </div>
+
+  <div class="loading-overlay" id="globalLoadingOverlay" aria-modal="true" role="dialog" aria-live="assertive">
+
+    <div class="loading-modal-box">
+
+      <div class="loading-visual" aria-hidden="true">
+        <div class="loading-spinner"></div>
+        <div class="loading-core-badge">
+          <span class="loading-wave-bar"></span>
+          <span class="loading-wave-bar"></span>
+          <span class="loading-wave-bar"></span>
+        </div>
+      </div>
+
+      <span class="loading-brand-tag">PTC SmartVoice • ระบบเสียงตามสาย</span>
+
+      <div class="loading-text" id="globalLoadingText">กำลังประมวลผล กรุณารอสักครู่...</div>
+
+      <div class="loading-subtext" id="globalLoadingSubtext">กรุณาอย่ากดสลับหน้าหรือปิดหน้าต่างจนกว่าจะเสร็จสิ้น</div>
+
+      <div class="loading-progress-track" aria-hidden="true">
+        <div class="loading-progress-bar"></div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+

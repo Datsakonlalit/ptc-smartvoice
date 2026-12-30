@@ -1,0 +1,47 @@
+#pragma once
+
+// ============================================================================
+// PTC SmartVoice Auto-PA — ESP32-C3 Child Node Configuration Template
+// คัดลอกไฟล์นี้เป็น config.h แล้วแก้ค่า Wi-Fi / Master / Token ให้ตรงกับหน้างาน
+// ============================================================================
+
+// --- 1. Wi-Fi ปลายทาง (รองรับ 2.4GHz เท่านั้น) ---
+#define WIFI_SSID           "YOUR_WIFI_SSID"
+#define WIFI_PASSWORD       "YOUR_WIFI_PASSWORD"
+
+// --- 2. การเชื่อมต่อเครื่องแม่ (Orange Pi Master) ---
+// กรณี A (วง LAN เดียวกัน): MASTER_USE_TLS = false, MASTER_HOST = "192.168.x.x", MASTER_PORT = 8000
+// กรณี B (ข้าม LAN / Tailscale Funnel — แนะนำ): MASTER_USE_TLS = true, MASTER_HOST = "<hostname>.ts.net", MASTER_PORT = 443
+//   (เช่น wss://ptc-master-lite.ts.net:443 และดึงเสียง WAV 22.05kHz Mono ~44 KB/s ผ่าน HTTPS)
+#define MASTER_HOST         "192.168.137.191"
+#define MASTER_PORT         8000
+#define MASTER_USE_TLS      false
+
+// --- 3. ตัวตนของบอร์ดตัวลูก (ต้องตั้งไม่ซ้ำกันในแต่ละโซน) ---
+#define NODE_ID             "esp32-zone-1"
+#define NODE_NAME           "Zone 1 - ESP32 PA"
+#define OLED_ZONE_LABEL     "PTC"          // ข้อความสั้นๆ 2-5 ตัวอักษรสำหรับจอ 0.42"
+#define NODE_TOKEN          "REPLACE_WITH_MASTER_NODE_TOKEN"
+#define APP_VERSION         "esp32c3-1.0.0"
+#define FW_VERSION          "3.2.0"
+
+// --- 4. ผังขา GPIO (ตรงกับบอร์ด ESP32-C3 0.42" OLED + PCM5102A + Relay 5V) ---
+// จอ OLED 0.42" ภายในบอร์ด (ห้ามเอาไปต่ออุปกรณ์อื่น)
+#define OLED_SDA_PIN        5
+#define OLED_SCL_PIN        6
+
+// โมดูลเสียง PCM5102A I2S DAC (หมายเหตุ: ขา SCK บน PCM5102A ต้องจัมพ์ลง GND!)
+#define I2S_BCK_PIN         4
+#define I2S_LCK_PIN         3
+#define I2S_DIN_PIN         1
+
+// โมดูลรีเลย์ 5V ควบคุมไฟ 220VAC แอมป์ PA (ห้ามใช้ GPIO8/GPIO9)
+#define RELAY_PIN           7
+#define RELAY_ACTIVE_LOW    true           // โมดูลรีเลย์ 5V ทั่วไปในไทยเป็น Active-LOW (true)
+
+// --- 5. ค่าเวลาความปลอดภัยและระดับเสียง ---
+#define PRE_WARM_SEC        5              // หน่วงเวลาอุ่นแอมป์ (วินาที) หลังเปิดรีเลย์ก่อนเริ่มเล่นเสียง
+#define COOLDOWN_SEC        15             // หน่วงเวลาหลังเสียงจบ (วินาที) ก่อนปิดรีเลย์ (รองรับคิวต่อเนื่อง)
+#define RELAY_WATCHDOG_SEC  600            // ตัดรีเลย์อัตโนมัติหากเปิดค้างเกิน 600 วินาทีโดยไม่มีเสียงเล่น
+#define HEARTBEAT_INTERVAL_SEC 15          // ส่งสถานะกลับเครื่องแม่ทุก 15 วินาที
+#define DEFAULT_VOLUME      80             // ระดับเสียงเริ่มต้น (0 - 100)
